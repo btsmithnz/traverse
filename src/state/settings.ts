@@ -9,12 +9,15 @@ export type MapStyle = 'hybrid' | 'standard';
 export type Smoothing = 'off' | 'low' | 'high';
 export type EquipmentKind = 'push' | 'ride' | 'other';
 
-/** An equipment profile: one per sprayer/spreader/mower. */
+/**
+ * A profile: one per way of getting about — on foot, a bike, a car, a ride-on
+ * mower or sprayer. Width and rate only matter for area and application work.
+ */
 export type Profile = {
   id: string;
   name: string;
   kind: EquipmentKind;
-  /** Effective spray/spread width, metres. */
+  /** Width covered in one pass (boom, spreader, deck), metres. Used for swath area. */
   swathM: number;
   /** Target ground speed, m/s (null = no target). */
   targetSpeedMs: number | null;
@@ -50,7 +53,7 @@ const KMH = 1 / 3.6;
 export const DEFAULT_PROFILES: Profile[] = [
   {
     id: 'push',
-    name: 'Push sprayer',
+    name: 'On foot',
     kind: 'push',
     swathM: 1.2,
     targetSpeedMs: null,
@@ -59,7 +62,7 @@ export const DEFAULT_PROFILES: Profile[] = [
   },
   {
     id: 'ride',
-    name: 'Ride-on',
+    name: 'Vehicle',
     kind: 'ride',
     swathM: 3,
     targetSpeedMs: null,

@@ -38,7 +38,7 @@ export default function ProfileEditor() {
     draft.rateLHa != null && draft.targetSpeedMs != null ? U.requiredFlowLMin(draft.rateLHa, draft.targetSpeedMs, draft.swathM) : null;
 
   const save = () => {
-    const name = draft.name.trim() || (draft.kind === 'ride' ? 'Ride-on' : draft.kind === 'push' ? 'Push sprayer' : 'Equipment');
+    const name = draft.name.trim() || (draft.kind === 'ride' ? 'Vehicle' : draft.kind === 'push' ? 'On foot' : 'Profile');
     upsertProfile({ ...draft, name });
     if (isNew) setActiveProfile(draft.id);
     haptic('success');
@@ -47,7 +47,7 @@ export default function ProfileEditor() {
 
   const remove = () => {
     if (profiles.length <= 1) {
-      Alert.alert('Keep at least one', 'You need at least one equipment profile.');
+      Alert.alert('Keep at least one', 'You need at least one profile.');
       return;
     }
     Alert.alert(`Delete ${existing?.name}?`, 'Saved routes keep their measurements.', [
@@ -71,7 +71,7 @@ export default function ProfileEditor() {
         <Pressable onPress={() => router.back()} hitSlop={10}>
           <Txt dim>Cancel</Txt>
         </Pressable>
-        <Txt v="bodyStrong">{isNew ? 'New equipment' : 'Edit equipment'}</Txt>
+        <Txt v="bodyStrong">{isNew ? 'New profile' : 'Edit profile'}</Txt>
         <Pressable onPress={save} hitSlop={10}>
           <Txt v="bodyStrong" color={c.accentInk}>
             Save
@@ -83,7 +83,7 @@ export default function ProfileEditor() {
           <TextInput
             value={draft.name}
             onChangeText={(v) => set('name', v)}
-            placeholder="Name, e.g. Ride-on boom"
+            placeholder="Name, e.g. Bike or Ride-on boom"
             placeholderTextColor={c.textFaint}
             autoFocus={isNew}
             selectionColor={c.accentInk}
@@ -93,8 +93,8 @@ export default function ProfileEditor() {
             value={draft.kind}
             onChange={(v) => set('kind', v)}
             options={[
-              { value: 'push', label: 'Push / walk' },
-              { value: 'ride', label: 'Ride-on' },
+              { value: 'push', label: 'On foot' },
+              { value: 'ride', label: 'Vehicle' },
               { value: 'other', label: 'Other' },
             ]}
           />
@@ -105,7 +105,7 @@ export default function ProfileEditor() {
           <Card style={{ gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Txt v="small" dim style={{ flex: 1, paddingRight: 12 }}>
-                The effective width you spray in one pass.
+                The width you cover in one pass, such as a spray boom, spreader or mower deck. Used for swath area.
               </Txt>
               <Stepper
                 value={U.lengthToDisplay(draft.swathM, units)}
@@ -166,7 +166,7 @@ export default function ProfileEditor() {
           <SectionLabel>Application rate</SectionLabel>
           <Card style={{ gap: 14 }}>
             <Txt v="small" dim>
-              Optional. Used to show product needed while recording and on each route.
+              Optional, for spraying or spreading. Shows the product needed while recording and on each route.
             </Txt>
             <NumberField
               value={draft.rateLHa != null ? Number(U.rateToDisplay(draft.rateLHa, units).toFixed(2)) : null}
@@ -200,7 +200,7 @@ export default function ProfileEditor() {
           <View style={{ gap: 10 }}>
             {activeProfileId !== draft.id ? (
               <Button
-                label="Use this equipment"
+                label="Use this profile"
                 icon="check"
                 onPress={() => {
                   upsertProfile(draft);
@@ -209,7 +209,7 @@ export default function ProfileEditor() {
                 }}
               />
             ) : null}
-            <Button label="Delete equipment" icon="trash-2" variant="danger" onPress={remove} />
+            <Button label="Delete profile" icon="trash-2" variant="danger" onPress={remove} />
           </View>
         ) : null}
       </ScrollView>

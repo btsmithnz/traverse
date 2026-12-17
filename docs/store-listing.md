@@ -9,41 +9,41 @@ Support URL (App Store): `https://github.com/btsmithnz/traverse`.
 
 ## Shared copy
 
-**App name** (30): `Traverse: Spray Speed & Area`
+**App name** (30): `Traverse: GPS Speed & Area`
 
-App Store names must be unique. If it's taken, try `Traverse Sprayer Speedometer`.
+App Store names must be unique. If it's taken, try `Traverse GPS Speedometer`.
 
 **Full description** (4000, both stores):
 
 ```
-Traverse is a big, clear GPS speedometer and route recorder for spraying, spreading and mowing. Mount your phone on a push or ride-on sprayer and hold the speed you calibrated at.
+Traverse is a big, clear GPS speedometer and route recorder. Glance at your speed, record a walk, ride or drive, or measure field work like spraying, spreading and mowing. Use as much or as little of it as you need.
 
 STEADY, ACCURATE SPEED
 • Uses the GPS chip's own speed measurement, at full accuracy, with no auto-pausing. No dropping to 0 when you slow down.
-• Huge numerals you can read at a glance, in portrait or landscape.
-• Set a target speed and a band turns green when you're on it, amber when you're not.
+• Huge numerals you can read at a glance, in portrait or landscape, mounted or in your hand.
+• Optional target speed: a band turns green when you're on it, amber when you're not.
 
-RECORD A JOB
-• Timer, distance, average moving speed and live area.
-• Pause to refill the tank and resume where you left off.
-• Press and hold to finish, so a bump can't end a job.
+RECORD A ROUTE
+• Timer, distance, average moving speed, top speed and the path on a map.
+• Pause for a break or a refill and resume where you left off.
+• Press and hold to finish, so a bump can't end a recording.
 • Keeps recording with the screen off, and picks up again if the app is closed.
 
-AREA, THREE WAYS
-• Swath: ground covered by your boom or spreader width, with overlap counted once and shown as a %.
-• Enclosed: the area inside the job's outline. Spray in stripes, or walk a lawn's edge to measure it.
+MEASURE AREA, THREE WAYS
+• Swath: ground covered by your pass width (a boom, spreader or mower deck), with overlap counted once and shown as a %.
+• Enclosed: the area inside the route. Walk a lawn's or field's edge to measure it, or cover it in passes.
 • Box: the smallest rectangle around the route.
 
-APPLICATION MATHS
-• Enter a rate in L/ha to get the product needed for the job.
+FOR SPRAYING AND SPREADING
+• Enter a rate in L/ha to get the product needed for the area covered.
 • Enter the litres you used to get the rate you actually applied.
-• Equipment profiles store swath width, target speed and rate, and show the boom output in L/min you need to hit that rate.
+• Profiles store pass width, target speed and rate, and show the output in L/min you need to hit that rate.
 
 MAPS AND EXPORT
-• Satellite map of the route, live while recording or afterwards, with the swath drawn to scale.
+• Satellite map of the route, live while recording or afterwards, with the pass width drawn to scale.
 • Export as GPX, CSV or GeoJSON.
 
-BUILT FOR THE JOB
+MADE TO BE USED OUTDOORS
 • True-black dark mode for OLED screens, and a high-contrast light mode for bright sun.
 • Metric or US units.
 • No account, no ads, no tracking. Your routes stay on your phone.
@@ -53,8 +53,8 @@ BUILT FOR THE JOB
 
 | Field | Value |
 | --- | --- |
-| Subtitle (30) | `GPS speedometer & job area` |
-| Category | Primary: Utilities. Secondary: Navigation |
+| Subtitle (30) | `Speedometer, routes & area` |
+| Category | Primary: Navigation. Secondary: Utilities |
 | Age rating | 4+ (answer "None" to everything) |
 | Price | Free |
 | Encryption | Already declared as none in `app.config.ts` |
@@ -62,13 +62,13 @@ BUILT FOR THE JOB
 **Promotional text** (170):
 
 ```
-Steady GPS speed with no 0 km/h dropouts, plus route recording, swath and enclosed area, and L/ha maths for spraying jobs.
+Steady GPS speed with no 0 km/h dropouts. Record routes, measure area, and work out spray and spread rates when you need to.
 ```
 
 **Keywords** (100, comma-separated, no spaces):
 
 ```
-sprayer,spraying,speedometer,gps,lawn,turf,area,hectare,calibration,boom,spreader,mowing,acre,swath
+speedometer,gps,speed,odometer,tracker,route,distance,area,sprayer,spreader,mowing,hectare,acre,lawn
 ```
 
 **App Privacy**: choose "Data Not Collected". Location is only processed and
@@ -77,7 +77,7 @@ stored on the device, which Apple doesn't count as collection.
 **Review notes** (App Review Information → Notes):
 
 ```
-Traverse is a GPS speedometer and route recorder for lawn spraying.
+Traverse is a GPS speedometer and route recorder, for everyday speed checks through to field work like spraying.
 
 Background location (UIBackgroundModes: location): it's only used while a recording the user started is running, so the route, distance and area keep recording if the screen locks or the user switches app. The blue location indicator shows during this time. The app only asks for "While Using" permission, never "Always".
 
@@ -88,7 +88,7 @@ To test: allow location, tap Record on the Drive tab and walk or drive a short d
 
 | Field | Value |
 | --- | --- |
-| Category | Tools (or Maps & Navigation) |
+| Category | Maps & Navigation |
 | Content rating | Everyone (answer "No" to everything) |
 | Ads | No |
 | Target audience | 18+ (keeps it out of the Families policy) |
@@ -96,7 +96,7 @@ To test: allow location, tap Record on the Drive tab and walk or drive a short d
 **Short description** (80):
 
 ```
-GPS speedometer and route recorder for spraying, with area and L/ha maths.
+A steady GPS speedometer and route recorder, with area and spray-rate maths.
 ```
 
 **Data safety**:
@@ -114,7 +114,7 @@ is blocked in `app.config.ts`.
 permissions → Location):
 
 ```
-Traverse records a route that the user starts, for example a spraying job, so it can measure distance and area covered. Recording uses a location foreground service with a persistent notification, so the route keeps recording when the screen is off or the user switches app. It stops when the user finishes or discards the recording.
+Traverse records a route that the user starts, such as a walk, a drive or a spraying job, so it can measure distance, speed and area covered. Recording uses a location foreground service with a persistent notification, so the route keeps recording when the screen is off or the user switches app. It stops when the user finishes or discards the recording.
 ```
 
 It also asks for a link to a short video. Record one: start a recording, lock
@@ -137,5 +137,5 @@ Good shots, in order:
 2. Recording in progress
 3. Satellite map with the swath drawn
 4. Route summary with area and product
-5. Equipment profile
+5. A profile with a target speed and rate
 6. Landscape mount

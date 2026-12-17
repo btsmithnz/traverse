@@ -56,12 +56,12 @@ export default function RoutesScreen() {
               This week
             </Txt>
             <Txt v="small" faint>
-              {week.count} {week.count === 1 ? 'job' : 'jobs'} · {U.durationWords(week.time)}
+              {week.count} {week.count === 1 ? 'route' : 'routes'} · {U.durationWords(week.time)}
             </Txt>
           </View>
           <View style={{ flexDirection: 'row', gap: 24 }}>
-            <Readout {...U.area(week.area, units)} size={34} weight="numBold" />
-            <Readout {...U.distance(week.distance, units)} size={34} color={c.textDim} />
+            <Readout {...U.distance(week.distance, units)} size={34} weight="numBold" />
+            {week.area > 0 ? <Readout {...U.area(week.area, units)} size={34} color={c.textDim} /> : null}
           </View>
         </View>
       ) : null}
@@ -108,8 +108,8 @@ function RouteCard({ r }: { r: RouteRow }) {
           {routeTitle(r)}
         </Txt>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 14 }}>
-          {area ? <Readout value={area.value} unit={area.unit} size={22} /> : null}
-          <Readout value={dist.value} unit={dist.unit} size={22} color={c.textDim} />
+          <Readout value={dist.value} unit={dist.unit} size={22} />
+          {area ? <Readout value={area.value} unit={area.unit} size={22} color={c.textDim} /> : null}
         </View>
         <Txt v="small" faint numberOfLines={1}>
           {U.durationWords(r.active_ms)}

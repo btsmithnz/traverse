@@ -164,6 +164,21 @@ describe('track builder', () => {
     expect(tb.runs.length).toBe(2);
   });
 
+  it('keeps up at motorway speed', () => {
+    const tb = new TrackBuilder();
+    for (let i = 0; i <= 60; i++) tb.push(pt(i * 30, 0, 1000 + i * 1000, { speed: 30 })); // 108 km/h
+    expect(tb.distance).toBeCloseTo(1800, -1);
+    expect(tb.maxSpeed).toBeCloseTo(30, 0);
+  });
+
+  it('still rejects a jump at walking pace that would be normal in a car', () => {
+    const tb = new TrackBuilder();
+    tb.push(pt(0, 0, 1000));
+    tb.push(pt(40, 0, 2000)); // 40 m in 1 s while the chip says 1.4 m/s
+    tb.push(pt(1.5, 0, 3000));
+    expect(tb.distance).toBeCloseTo(1.5, 0);
+  });
+
   it('excludes standing time from moving time', () => {
     const tb = new TrackBuilder();
     for (let i = 0; i <= 10; i++) tb.push(pt(i * 1.5, 0, 1000 + i * 1000)); // 10 s moving

@@ -18,7 +18,7 @@ export function speedFactor(u: UnitSystem) {
 }
 export const speedUnit = (u: UnitSystem) => (u === 'metric' ? 'km/h' : 'mph');
 
-/** m/s → display number (one decimal — sprayer work lives between 3 and 15 km/h). */
+/** m/s → display number, one decimal (calibrated work is often 3–15 km/h). */
 export function speed(ms: number | null | undefined, u: UnitSystem): Quantity {
   if (ms == null || !Number.isFinite(ms) || ms < 0) return { value: '–', unit: speedUnit(u) };
   return { value: fixed(ms * speedFactor(u), 1), unit: speedUnit(u) };
@@ -50,7 +50,7 @@ export function length(m: number, u: UnitSystem, dp = 1): Quantity {
 }
 
 /**
- * Area, choosing the unit an operator thinks in: small lawns in m²/ft²,
+ * Area, choosing the unit people think in: small areas in m²/ft²,
  * anything bigger in ha/ac. `secondary` gives the other one.
  */
 export function area(m2: number, u: UnitSystem): Quantity & { secondary: Quantity } {

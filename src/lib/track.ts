@@ -22,8 +22,20 @@ export type TrackFilterOptions = {
 
 export const DEFAULT_FILTER: TrackFilterOptions = { maxAccuracyM: 20 };
 
-/** Anything implying faster than this between two fixes is treated as a GPS jump. */
-const MAX_PLAUSIBLE_SPEED = 25; // m/s ≈ 90 km/h
+/**
+ * A step implying more speed than this is treated as a GPS jump. The limit
+ * follows the chip's own (Doppler) speed, so a jump of 50 m is a glitch at a
+ * walk but normal on a motorway.
+ */
+const MIN_JUMP_SPEED = 25; // m/s ≈ 90 km/h: the floor, at a walk or standing still
+const NO_DOPPLER_JUMP_SPEED = 70; // m/s ≈ 250 km/h: when the chip gives no speed
+const MAX_PLAUSIBLE_SPEED = 100; // m/s ≈ 360 km/h: nothing Traverse measures goes faster
+
+function jumpLimit(a: TrackPoint, b: TrackPoint) {
+  const s = Math.max(a.speed ?? -1, b.speed ?? -1);
+  if (s < 0) return NO_DOPPLER_JUMP_SPEED;
+  return Math.min(MAX_PLAUSIBLE_SPEED, Math.max(MIN_JUMP_SPEED, s * 1.5 + 10));
+}
 /** Doppler speed below this is "standing still". */
 const STATIONARY_SPEED = 0.2; // m/s
 /** Longest gap between accepted fixes still counted as moving time. */
@@ -40,9 +52,9 @@ export type AcceptedStep = { from: TrackPoint; to: TrackPoint; distance: number 
  * Turns a stream of noisy fixes into a clean path.
  *
  * - Drops fixes whose accuracy radius is too large.
- * - Drops "teleports" (implied speed beyond anything a sprayer does).
- * - Suppresses stationary jitter, so standing at the tank refilling doesn't
- *   slowly accumulate phantom distance.
+ * - Drops "teleports" (jumps far faster than the chip says you're moving).
+ * - Suppresses stationary jitter, so standing still (at a refill, a red
+ *   light) doesn't slowly accumulate phantom distance.
  *
  * The exact same builder is used live while recording and when re-computing a
  * saved route, so the numbers always agree.
@@ -50,7 +62,7 @@ export type AcceptedStep = { from: TrackPoint; to: TrackPoint; distance: number 
 export class TrackBuilder {
   distance = 0;
   maxSpeed = 0;
-  /** Time spent actually moving (stops at the tank etc. excluded), ms. */
+  /** Time spent actually moving (stops excluded), ms. */
   movingMs = 0;
   /** Accepted vertices grouped by segment, for drawing. */
   runs: TrackPoint[][] = [];
@@ -72,7 +84,7 @@ export class TrackBuilder {
       this.maxSpeed = Math.max(this.maxSpeed, p.speed);
     } else if (prevRaw && prevRaw.seg === p.seg && p.t > prevRaw.t) {
       const v = haversine(toLatLng(prevRaw), toLatLng(p)) / ((p.t - prevRaw.t) / 1000);
-      if (v < MAX_PLAUSIBLE_SPEED) this.maxSpeed = Math.max(this.maxSpeed, v);
+      if (v < jumpLimit(prevRaw, p)) this.maxSpeed = Math.max(this.maxSpeed, v);
     }
 
     const a = this.anchor;
@@ -85,7 +97,7 @@ export class TrackBuilder {
     const d = haversine(toLatLng(a), toLatLng(p));
     const dt = (p.t - a.t) / 1000;
     if (dt <= 0) return null;
-    if (d / dt > MAX_PLAUSIBLE_SPEED) {
+    if (d / dt > jumpLimit(a, p)) {
       // A single wild fix is a glitch, so skip it. But if the next fixes agree
       // with each other, the anchor is the stale one (signal came back
       // somewhere else, or the phone was relocated). Start a fresh run there
@@ -93,7 +105,7 @@ export class TrackBuilder {
       const c = this.jumpCandidate;
       if (c && p.t > c.t && p.t - c.t < 10_000) {
         const v = haversine(toLatLng(c), toLatLng(p)) / ((p.t - c.t) / 1000);
-        if (v < MAX_PLAUSIBLE_SPEED) {
+        if (v < jumpLimit(c, p)) {
           this.jumpCandidate = null;
           this.anchor = p;
           this.runs.push([p]);

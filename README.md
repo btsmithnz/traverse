@@ -1,31 +1,39 @@
 # Traverse
 
-GPS speedometer and route recorder for spraying, spreading and mowing. Built
-with Expo for iOS and Android. It has no accounts and no cloud: everything
-lives in a SQLite file on the phone.
+A GPS speedometer and route recorder that grows with what you need. Use it
+as a plain speedometer, record your speed and path over a walk, ride or
+drive, or use it for field work like spraying, spreading and mowing, with
+target speeds, area and application rates. Built with Expo for iOS and
+Android. It has no accounts and no cloud: everything lives in a SQLite file
+on the phone.
 
 ## What it does
 
-- **Drive**: a large, glanceable ground-speed read-out with GPS accuracy. Set
-  a target speed on an equipment profile to get a "hold it in the box" band
-  that turns green when you're on target and amber when you're not.
-- **Record**: timer, distance, live area and product estimate. Pause and
-  resume (for example to refill the tank). Press and hold to finish, so a bump
-  can't end a job. Recording keeps going with the screen off.
+- **Drive**: a large, glanceable ground-speed read-out with GPS accuracy.
+  Optionally set a target speed on a profile to get a "hold it in the box"
+  band that turns green when you're on target and amber when you're not.
+- **Record**: timer, distance, live area and average moving speed (top speed
+  is on the saved route). Pause and resume, for example at a refill or a break. Press and hold
+  to finish, so a bump can't end a recording. Recording keeps going with the
+  screen off.
 - **Map**: satellite map, live while recording or for any saved route. The
   path is drawn with its swath width to scale.
+- **Profiles**: one per way you get about (on foot, a bike, a car, a ride-on
+  mower or sprayer). Each has a pass width and optional target speed and
+  application rate. Speed-only users can ignore them.
 - **Area**, three ways:
-  - **Swath**: ground covered by the swath width along the path, with
-    overlapping passes counted once. Also shows overlap % and the area sprayed
-    including overlap.
-  - **Enclosed**: area inside the outline of the job, with holes filled in.
-    Spray in stripes and it gives the whole block (passes up to about a swath
-    apart are joined); walk the edge of a lawn and it measures the lawn,
-    concave shapes included.
+  - **Swath**: ground covered by the profile's pass width along the path,
+    with overlapping passes counted once. Also shows overlap % and the area
+    covered including overlap.
+  - **Enclosed**: area inside the outline of the route, with holes filled in.
+    Walk the edge of a lawn or field and it measures it, concave shapes
+    included. Cover it in passes and it gives the whole block (passes up to
+    about a swath apart are joined).
   - **Box**: the smallest rectangle, at any rotation, around the route.
-- **Application**: enter a rate (L/ha) to get the product needed, or enter the
-  litres you used to get the actual rate. Profiles also show the total boom
-  output (L/min) needed to hit a rate at the target speed.
+- **Application** (optional, for spraying and spreading): enter a rate (L/ha)
+  to get the product needed, or the litres you used to get the actual rate.
+  Profiles with a rate also show the total output (L/min) needed to hit it at
+  the target speed. Hidden on a route until you add a rate.
 - **Export**: GPX, CSV (every raw fix) and GeoJSON through the share sheet.
 - Dark (true OLED black) by default, a high-contrast light theme for bright
   sun, and an option to force dark while recording. Metric or US units.
@@ -52,7 +60,8 @@ lives in a SQLite file on the phone.
   (`src/lib/speed.ts`).
 - **Distance** ignores fixes worse than the accuracy filter (20 m by default)
   and GPS "teleports", and drops stationary jitter. It doesn't creep up while
-  you stand at the tank.
+  you stand still. The jump limit follows the chip's own speed, so it works
+  from walking pace to motorway speeds.
 
 ## Development
 
@@ -76,7 +85,7 @@ Run / Freeway Drive**, or `xcrun simctl location <udid> start --speed=1.5 <lat,l
 
 | Path | What |
 | --- | --- |
-| `src/app/` | Screens (Expo Router): Drive, Routes, Settings, route detail, map, equipment |
+| `src/app/` | Screens (Expo Router): Drive, Routes, Settings, route detail, map, profiles |
 | `src/location/engine.ts` | GPS session per platform and the background task |
 | `src/location/gps.ts` | Live fix, permission and smoothed speed store |
 | `src/recording/recorder.ts` | Recording state machine; restores after the app is killed |

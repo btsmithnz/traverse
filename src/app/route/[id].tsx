@@ -28,6 +28,8 @@ export default function RouteDetail() {
   const [points, setPoints] = useState<TrackPoint[] | null>(null);
   const [analysis, setAnalysis] = useState<RouteAnalysis | null>(null);
   const [method, setMethod] = useState<AreaMethod>('swath');
+  // Spraying/spreading maths stays out of the way until someone wants it.
+  const [appOpen, setAppOpen] = useState(false);
   const [name, setName] = useState(route?.name ?? '');
 
   useEffect(() => {
@@ -228,7 +230,7 @@ export default function RouteDetail() {
                 {method === 'swath'
                   ? 'Ground covered by your swath width along the path. Overlapping passes are only counted once.'
                   : method === 'enclosed'
-                    ? 'Area inside the outline of the job, holes filled in. Works for stripes, or walk a lawn’s edge to measure it.'
+                    ? 'Area inside the outline of the route, holes filled in. Walk the edge of a lawn or field to measure it, or cover it in passes.'
                     : 'Smallest rectangle, at any angle, that fits around the whole route.'}
               </Txt>
               {analysis && method === 'swath' ? (
@@ -243,7 +245,7 @@ export default function RouteDetail() {
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
                       <Txt v="label" faint>
-                        Sprayed incl. overlap
+                        Covered incl. overlap
                       </Txt>
                       <Readout {...U.area(analysis.appliedM2, units)} size={26} />
                     </View>
@@ -282,6 +284,14 @@ export default function RouteDetail() {
           {/* Application */}
           <View>
             <SectionLabel>Application</SectionLabel>
+            {!(appOpen || rateLHa != null || volumeL != null) ? (
+              <Card style={{ gap: 12 }}>
+                <Txt v="small" dim>
+                  For spraying or spreading: work out the product needed, or the rate you actually applied.
+                </Txt>
+                <Button label="Add application rate" icon="droplet" variant="ghost" onPress={() => setAppOpen(true)} />
+              </Card>
+            ) : (
             <Card style={{ gap: 14 }}>
               <Txt v="small" dim>
                 Uses the {method === 'swath' ? 'swath' : method === 'enclosed' ? 'enclosed' : 'box'} area above.
@@ -333,6 +343,7 @@ export default function RouteDetail() {
                 </>
               ) : null}
             </Card>
+            )}
           </View>
 
           {/* Export */}

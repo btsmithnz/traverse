@@ -1,5 +1,15 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Product
+
+Traverse is a GPS speedometer and route recorder for a wide range of users. Keep it that way when adding features or writing copy:
+
+- **Speed only**: someone who just wants an accurate, glanceable speedometer.
+- **Routes**: recording speed, distance and path over a walk, ride or drive.
+- **Field work**: spraying, spreading and mowing, with target speeds, swath and enclosed area, and application rates (L/ha).
+
+The core (speed, recording, map, export) must make sense without any spraying knowledge. Industry features (pass width, target speed, application rate) are opt-in through profiles, so don't put them in the way of speed-only users. Distance comes before area in summaries. Everything stays on the device: no accounts or backend.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:

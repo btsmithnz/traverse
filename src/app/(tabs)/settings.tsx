@@ -24,12 +24,12 @@ export default function SettingsScreen() {
       <Txt v="title">Settings</Txt>
 
       <View>
-        <SectionLabel>Equipment</SectionLabel>
+        <SectionLabel>Profiles</SectionLabel>
         <Card padded={false}>
           {s.profiles.map((p) => (
             <ListRow
               key={p.id}
-              icon={p.kind === 'ride' ? 'truck' : p.kind === 'push' ? 'shopping-cart' : 'tool'}
+              icon={p.kind === 'ride' ? 'truck' : p.kind === 'push' ? 'user' : 'tool'}
               label={p.name}
               detail={[
                 `${U.length(p.swathM, s.units, 2).value} ${U.length(p.swathM, s.units).unit} swath`,
@@ -53,7 +53,7 @@ export default function SettingsScreen() {
               onPress={() => router.push({ pathname: '/profile/[id]', params: { id: p.id } })}
             />
           ))}
-          <ListRow icon="plus" label="Add equipment" last onPress={() => router.push({ pathname: '/profile/[id]', params: { id: 'new' } })} />
+          <ListRow icon="plus" label="Add profile" last onPress={() => router.push({ pathname: '/profile/[id]', params: { id: 'new' } })} />
         </Card>
       </View>
 
@@ -108,7 +108,7 @@ export default function SettingsScreen() {
       <View>
         <SectionLabel>GPS</SectionLabel>
         <Card padded={false}>
-          <Block label="Speed smoothing" detail="Low steadies the number without lag. High suits a bumpy ride-on.">
+          <Block label="Speed smoothing" detail="Low steadies the number without lag. High suits rough ground or a bumpy ride.">
             <Segmented<Smoothing>
               value={s.smoothing}
               onChange={(v) => s.set('smoothing', v)}

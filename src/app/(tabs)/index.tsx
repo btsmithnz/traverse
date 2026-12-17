@@ -80,7 +80,7 @@ export default function DriveScreen() {
         onPress={() => {
           haptic('tap');
           if (active) {
-            Alert.alert('Profile locked', 'The equipment profile can’t change mid-recording. Finish first to switch.');
+            Alert.alert('Profile locked', 'The profile can’t change mid-recording. Finish first to switch.');
             return;
           }
           router.push('/profiles');
@@ -88,7 +88,7 @@ export default function DriveScreen() {
         accessibilityRole="button"
         accessibilityLabel={`Equipment: ${profile.name}. Change`}
         style={({ pressed }) => [styles.chip, { backgroundColor: c.surfaceHi, opacity: pressed ? 0.7 : 1 }]}>
-        <Feather name={profile.kind === 'ride' ? 'truck' : profile.kind === 'push' ? 'shopping-cart' : 'tool'} size={15} color={c.textDim} />
+        <Feather name={profile.kind === 'ride' ? 'truck' : profile.kind === 'push' ? 'user' : 'tool'} size={15} color={c.textDim} />
         <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: 14, color: c.text, maxWidth: 140 }}>
           {active ? rec.profileName : profile.name}
         </Text>
