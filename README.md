@@ -1,56 +1,117 @@
-# Welcome to your Expo app 👋
+# Traverse
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+GPS speedometer and route recorder for spraying, spreading and mowing. Built
+with Expo for iOS and Android. It has no accounts and no cloud: everything
+lives in a SQLite file on the phone.
 
-## Get started
+## What it does
 
-1. Install dependencies
+- **Drive**: a large, glanceable ground-speed read-out with GPS accuracy. Set
+  a target speed on an equipment profile to get a "hold it in the box" band
+  that turns green when you're on target and amber when you're not.
+- **Record**: timer, distance, live area and product estimate. Pause and
+  resume (for example to refill the tank). Press and hold to finish, so a bump
+  can't end a job. Recording keeps going with the screen off.
+- **Map**: satellite map, live while recording or for any saved route. The
+  path is drawn with its swath width to scale.
+- **Area**, three ways:
+  - **Swath**: ground covered by the swath width along the path, with
+    overlapping passes counted once. Also shows overlap % and the area sprayed
+    including overlap.
+  - **Enclosed**: area inside the outline of the job, with holes filled in.
+    Spray in stripes and it gives the whole block (passes up to about a swath
+    apart are joined); walk the edge of a lawn and it measures the lawn,
+    concave shapes included.
+  - **Box**: the smallest rectangle, at any rotation, around the route.
+- **Application**: enter a rate (L/ha) to get the product needed, or enter the
+  litres you used to get the actual rate. Profiles also show the total boom
+  output (L/min) needed to hit a rate at the target speed.
+- **Export**: GPX, CSV (every raw fix) and GeoJSON through the share sheet.
+- Dark (true OLED black) by default, a high-contrast light theme for bright
+  sun, and an option to force dark while recording. Metric or US units.
+  Works in portrait and landscape mounts.
 
-   ```bash
-   npm install
-   ```
+## GPS accuracy notes
 
-2. Start the app
+`src/location/engine.ts` explains this in full. In short:
 
-   ```bash
-   npx expo start
-   ```
+- **iOS**: Expo's `watchPositionAsync` leaves CoreLocation's
+  `pausesLocationUpdatesAutomatically` on (Apple's default). iOS then pauses
+  updates when it thinks you're barely moving, which is why many apps drop to
+  0 km/h at walking pace. Traverse runs every GPS update through the
+  location-task session instead. That session sets auto-pause **off**,
+  `BestForNavigation` accuracy, no distance filter, and the `otherNavigation`
+  activity type (off-road vehicles, so fixes aren't snapped to roads).
+- **Android**: the fused provider at high-accuracy priority, 1 Hz. While
+  recording it runs as a foreground service with a notification.
+- **Neither platform asks for "Always" location.** "While Using" is enough
+  because recording is always started by the user in the foreground.
+- **Speed** comes from the GPS chip's Doppler measurement. When that value is
+  missing, or reads 0 while the positions clearly show movement,
+  `SpeedEstimator` falls back to speed worked out from positions
+  (`src/lib/speed.ts`).
+- **Distance** ignores fixes worse than the accuracy filter (20 m by default)
+  and GPS "teleports", and drops stationary jitter. It doesn't creep up while
+  you stand at the tank.
 
-In the output, you'll find options to open the app in a
+## Development
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Uses **pnpm**. Background location and maps need a development build. Expo Go
+won't do.
 
 ```bash
-npm run reset-project
+pnpm install
+pnpm ios            # builds & runs on the iOS simulator (expo run:ios)
+pnpm android        # needs Android Studio / SDK
+pnpm start          # Metro for an already-installed dev build
+pnpm test           # unit tests for the measurement maths
+pnpm typecheck
+pnpm lint
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+To simulate driving on the iOS simulator, use **Features → Location → City
+Run / Freeway Drive**, or `xcrun simctl location <udid> start --speed=1.5 <lat,lon> <lat,lon> ...`.
 
-### Other setup steps
+### Code map
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Path | What |
+| --- | --- |
+| `src/app/` | Screens (Expo Router): Drive, Routes, Settings, route detail, map, equipment |
+| `src/location/engine.ts` | GPS session per platform and the background task |
+| `src/location/gps.ts` | Live fix, permission and smoothed speed store |
+| `src/recording/recorder.ts` | Recording state machine; restores after the app is killed |
+| `src/lib/` | Pure maths: track filtering, swath coverage raster, enclosed area, min-area box, units (unit-tested) |
+| `src/db/` | SQLite schema and queries |
+| `src/theme/` | Colour tokens and type: Barlow plus Barlow Condensed for numerals |
 
-## Learn more
+## Releasing
 
-To learn more about developing your project with Expo, look at the following resources:
+Costs: Apple Developer Program (US$99/yr) and Google Play (US$25 one-off).
+Expo's free tier covers the occasional cloud build, or add `--local` to build
+on this Mac for free. Build profiles are in `eas.json`:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx eas-cli@latest build --profile preview --platform android      # APK to install directly
+npx eas-cli@latest build --profile production --platform ios       # for TestFlight / App Store
+npx eas-cli@latest submit --platform ios                           # upload the latest build
+```
 
-## Join the community
+Store copy, review notes and privacy answers are in
+[`docs/store-listing.md`](docs/store-listing.md). The privacy policy page is
+[`docs/privacy.html`](docs/privacy.html).
 
-Join our community of developers creating universal apps.
+Before the first store build:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+1. The app ID is `nz.btsmith.traverse` (`bundleIdentifier` / `package` in
+   `app.config.ts`). It can't change once the app is in a store.
+2. **Android maps key**: in Google Cloud, enable *Maps SDK for Android*
+   (free for mobile map loads) and create a key restricted to your package
+   and SHA-1. Set it as `GOOGLE_MAPS_ANDROID_API_KEY` in `.env` for local builds, and
+   as an EAS environment variable (`npx eas-cli@latest env:set`, visibility
+   *sensitive*) for cloud builds. iOS uses Apple Maps and needs no key.
+3. **Google Play**: declare the *location foreground service* use in the
+   Play Console. Describe it as "records a route the user starts, with a
+   persistent notification". No background-location declaration is needed.
+4. **App Store**: the `location` background mode is used. The review notes
+   should say it records a user-started route with the blue location
+   indicator showing.

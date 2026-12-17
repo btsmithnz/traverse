@@ -1,0 +1,183 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { RecPill } from '@/components/instruments';
+import { RouteMap, RouteMapHandle } from '@/components/route-map';
+import { IconButton, Readout, Txt } from '@/components/ui';
+import { getPointsSync, getRoute } from '@/db';
+import { useNow } from '@/hooks/use-now';
+import { analyzeTrack } from '@/lib/analyze';
+import * as U from '@/lib/units';
+import { useGps } from '@/location/gps';
+import { elapsedMs, useRecorder } from '@/recording/recorder';
+import { useSettings } from '@/state/settings';
+import { font, radius, useTheme } from '@/theme';
+
+/**
+ * Full-screen map. With `routeId` it shows a saved route; otherwise it's the
+ * live view — follows you around and draws the path as you record.
+ */
+export default function MapScreen() {
+  const { routeId, box: boxParam } = useLocalSearchParams<{ routeId?: string; box?: string }>();
+  const insets = useSafeAreaInsets();
+  const c = useTheme();
+  const units = useSettings((s) => s.units);
+  const mapStyle = useSettings((s) => s.mapStyle);
+  const setSetting = useSettings((s) => s.set);
+  const maxAcc = useSettings((s) => s.maxAccuracyM);
+  const ref = useRef<RouteMapHandle>(null);
+  const [showSwath, setShowSwath] = useState(true);
+  const [follow, setFollow] = useState(!routeId);
+
+  const saved = useMemo(() => {
+    if (!routeId) return null;
+    const r = getRoute(Number(routeId));
+    if (!r) return null;
+    const a = analyzeTrack(getPointsSync(r.id), r.swath_m, { maxAccuracyM: maxAcc });
+    return { r, a };
+  }, [routeId, maxAcc]);
+
+  const rec = useRecorder();
+  const fix = useGps((s) => s.fix);
+  const speedMs = useGps((s) => s.speedMs);
+  const now = useNow(1000, !saved);
+
+  const runs = saved ? saved.a.runs : rec.runs;
+  const swathM = saved ? saved.r.swath_m : rec.swathM;
+  const box = saved && boxParam === '1' ? saved.a.box?.corners ?? null : null;
+
+  // Follow the operator while live.
+  useEffect(() => {
+    if (saved || !follow || !fix) return;
+    ref.current?.centerOn({ latitude: fix.lat, longitude: fix.lon });
+  }, [fix, follow, saved]);
+
+  const top = insets.top + 10;
+  const live = !saved;
+  const recording = rec.status !== 'idle';
+  const area = U.area(saved ? saved.a.coveredM2 : rec.coveredM2, units);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <RouteMap
+        ref={ref}
+        runs={runs}
+        swathM={swathM}
+        showSwath={showSwath}
+        box={box}
+        mapStyle={mapStyle}
+        showsUser={live}
+        initial={fix ? { latitude: fix.lat, longitude: fix.lon } : null}
+        fitPadding={{ top: top + 70, right: 40, bottom: 200, left: 40 }}
+        onUserPan={() => setFollow(false)}
+        fitOnReady={!!saved || rec.runs.flat().length > 1}
+      />
+
+      <View style={[styles.topBar, { top }]} pointerEvents="box-none">
+        <IconButton icon="x" label="Close map" tone="overlay" onPress={() => router.back()} />
+        {live && recording ? <RecPill paused={rec.status === 'paused'} /> : <View />}
+        <View style={{ gap: 10 }}>
+          <IconButton
+            icon={mapStyle === 'hybrid' ? 'map' : 'image'}
+            label={mapStyle === 'hybrid' ? 'Switch to street map' : 'Switch to satellite'}
+            tone="overlay"
+            onPress={() => setSetting('mapStyle', mapStyle === 'hybrid' ? 'standard' : 'hybrid')}
+          />
+          <IconButton
+            icon="maximize"
+            label={showSwath ? 'Hide swath' : 'Show swath'}
+            tone={showSwath ? 'accent' : 'overlay'}
+            onPress={() => setShowSwath((v) => !v)}
+          />
+          {live ? (
+            <IconButton
+              icon="crosshair"
+              label="Follow my position"
+              tone={follow ? 'accent' : 'overlay'}
+              onPress={() => {
+                setFollow(true);
+                if (fix) ref.current?.centerOn({ latitude: fix.lat, longitude: fix.lon }, 120);
+              }}
+            />
+          ) : null}
+          {runs.flat().length > 1 ? (
+            <IconButton
+              icon="minimize-2"
+              label="Fit route"
+              tone="overlay"
+              onPress={() => {
+                setFollow(false);
+                ref.current?.fit();
+              }}
+            />
+          ) : null}
+        </View>
+      </View>
+
+      <View style={[styles.sheet, { bottom: insets.bottom + 12, backgroundColor: c.scheme === 'dark' ? 'rgba(10,11,9,0.92)' : 'rgba(255,255,255,0.94)', borderColor: c.line }]}>
+        {live ? (
+          <>
+            <View style={{ alignItems: 'flex-start', minWidth: 96 }}>
+              <Txt v="label" faint>
+                Speed
+              </Txt>
+              <Readout {...U.speed(speedMs, units)} size={40} weight="numBold" />
+            </View>
+            <View style={[styles.vr, { backgroundColor: c.line }]} />
+            {recording ? (
+              <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Mini label="Time" value={U.duration(elapsedMs(rec, now))} />
+                <Mini label="Distance" {...U.distance(rec.distanceM, units)} />
+                <Mini label="Area" value={area.value} unit={area.unit} />
+              </View>
+            ) : (
+              <Txt v="small" dim style={{ flex: 1 }}>
+                Not recording. Start a recording from the Drive screen to draw your path.
+              </Txt>
+            )}
+          </>
+        ) : saved ? (
+          <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Mini label="Distance" {...U.distance(saved.a.distanceM, units)} />
+            <Mini label="Swath area" value={area.value} unit={area.unit} />
+            <Mini label="Swath" {...U.length(saved.r.swath_m, units, 2)} />
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function Mini({ label, value, unit }: { label: string; value: string; unit?: string }) {
+  const c = useTheme();
+  return (
+    <View style={{ gap: 2 }}>
+      <Txt v="label" faint>
+        {label}
+      </Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+        <Text style={{ fontFamily: font.num, fontSize: 24, color: c.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
+        {unit ? <Text style={{ fontFamily: font.medium, fontSize: 13, color: c.textDim }}>{unit}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  sheet: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    borderRadius: radius.lg,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  vr: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
+});
