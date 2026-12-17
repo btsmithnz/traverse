@@ -97,8 +97,9 @@ npx eas-cli@latest submit --platform ios                           # upload the 
 ```
 
 Store copy, review notes and privacy answers are in
-[`docs/store-listing.md`](docs/store-listing.md). The privacy policy page is
-[`docs/privacy.html`](docs/privacy.html).
+[`docs/store-listing.md`](docs/store-listing.md). The privacy policy is at
+https://www.btsmith.nz/traverse/privacy (source in the `btsmithnz/portfolio`
+repo, `src/routes/traverse/privacy.tsx`).
 
 Before the first store build:
 

@@ -3,8 +3,9 @@
 Copy and answers for App Store Connect and the Play Console. The character
 limits are the stores' own.
 
-Privacy policy URL: host `docs/privacy.html`, for example at
-`https://btsmith.nz/traverse/privacy`. Replace `CONTACT_EMAIL` in it first.
+Privacy policy URL: `https://www.btsmith.nz/traverse/privacy`. The page lives
+in the portfolio repo, and its contact link needs this repo to be public.
+Support URL (App Store): `https://github.com/btsmithnz/traverse`.
 
 ## Shared copy
 
