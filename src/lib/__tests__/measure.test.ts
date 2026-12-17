@@ -171,6 +171,12 @@ describe('track builder', () => {
     expect(tb.maxSpeed).toBeCloseTo(30, 0);
   });
 
+  it('ignores a single speed spike for max speed', () => {
+    const tb = new TrackBuilder();
+    for (let i = 0; i <= 20; i++) tb.push(pt(i * 1.5, 0, 1000 + i * 1000, { speed: i === 10 ? 12 : 1.5 }));
+    expect(tb.maxSpeed).toBeCloseTo(1.5, 1);
+  });
+
   it('still rejects a jump at walking pace that would be normal in a car', () => {
     const tb = new TrackBuilder();
     tb.push(pt(0, 0, 1000));

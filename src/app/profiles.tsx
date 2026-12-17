@@ -7,7 +7,7 @@ import * as U from '@/lib/units';
 import { useSettings } from '@/state/settings';
 import { radius, useTheme } from '@/theme';
 
-/** Quick equipment switcher, opened from the chip on the Drive screen. */
+/** Quick profile switcher, opened from the chip on the Drive screen. */
 export default function ProfilesSheet() {
   const c = useTheme();
   const insets = useSafeAreaInsets();

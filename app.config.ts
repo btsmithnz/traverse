@@ -66,6 +66,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-font',
     ['react-native-maps', androidMapsKey ? { androidGoogleMapsApiKey: androidMapsKey } : {}],
   ],
+  extra: {
+    // Lets the app draw routes without map tiles when there's no key, since
+    // Google Maps crashes the app on Android without one.
+    androidMapsKey: Boolean(androidMapsKey),
+  },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,

@@ -69,6 +69,8 @@ export class TrackBuilder {
   private anchor: TrackPoint | null = null;
   private lastRaw: TrackPoint | null = null;
   private jumpCandidate: TrackPoint | null = null;
+  /** Last three speed samples; max speed uses their median so one spike can't set it. */
+  private recentSpeeds: number[] = [];
 
   constructor(private opts: TrackFilterOptions = DEFAULT_FILTER) {}
 
@@ -80,11 +82,20 @@ export class TrackBuilder {
     const prevRaw = this.lastRaw;
     this.lastRaw = p;
 
+    let sample: number | null = null;
     if (p.speed != null && p.speed >= 0 && p.speed < MAX_PLAUSIBLE_SPEED) {
-      this.maxSpeed = Math.max(this.maxSpeed, p.speed);
+      sample = p.speed;
     } else if (prevRaw && prevRaw.seg === p.seg && p.t > prevRaw.t) {
       const v = haversine(toLatLng(prevRaw), toLatLng(p)) / ((p.t - prevRaw.t) / 1000);
-      if (v < jumpLimit(prevRaw, p)) this.maxSpeed = Math.max(this.maxSpeed, v);
+      if (v < jumpLimit(prevRaw, p)) sample = v;
+    }
+    if (sample != null) {
+      this.recentSpeeds.push(sample);
+      if (this.recentSpeeds.length > 3) this.recentSpeeds.shift();
+      if (this.recentSpeeds.length === 3) {
+        const median = [...this.recentSpeeds].sort((x, y) => x - y)[1];
+        this.maxSpeed = Math.max(this.maxSpeed, median);
+      }
     }
 
     const a = this.anchor;

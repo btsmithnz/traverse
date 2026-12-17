@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RecPill } from '@/components/instruments';
-import { RouteMap, RouteMapHandle } from '@/components/route-map';
+import { mapTilesAvailable, RouteMap, RouteMapHandle } from '@/components/route-map';
 import { IconButton, Readout, Txt } from '@/components/ui';
 import { getPointsSync, getRoute } from '@/db';
 import { useNow } from '@/hooks/use-now';
@@ -79,19 +79,21 @@ export default function MapScreen() {
         <IconButton icon="x" label="Close map" tone="overlay" onPress={() => router.back()} />
         {live && recording ? <RecPill paused={rec.status === 'paused'} /> : <View />}
         <View style={{ gap: 10 }}>
-          <IconButton
-            icon={mapStyle === 'hybrid' ? 'map' : 'image'}
-            label={mapStyle === 'hybrid' ? 'Switch to street map' : 'Switch to satellite'}
-            tone="overlay"
-            onPress={() => setSetting('mapStyle', mapStyle === 'hybrid' ? 'standard' : 'hybrid')}
-          />
+          {mapTilesAvailable ? (
+            <IconButton
+              icon={mapStyle === 'hybrid' ? 'map' : 'image'}
+              label={mapStyle === 'hybrid' ? 'Switch to street map' : 'Switch to satellite'}
+              tone="overlay"
+              onPress={() => setSetting('mapStyle', mapStyle === 'hybrid' ? 'standard' : 'hybrid')}
+            />
+          ) : null}
           <IconButton
             icon="maximize"
             label={showSwath ? 'Hide swath' : 'Show swath'}
             tone={showSwath ? 'accent' : 'overlay'}
             onPress={() => setShowSwath((v) => !v)}
           />
-          {live ? (
+          {live && mapTilesAvailable ? (
             <IconButton
               icon="crosshair"
               label="Follow my position"
@@ -102,7 +104,7 @@ export default function MapScreen() {
               }}
             />
           ) : null}
-          {runs.flat().length > 1 ? (
+          {runs.flat().length > 1 && mapTilesAvailable ? (
             <IconButton
               icon="minimize-2"
               label="Fit route"

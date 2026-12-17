@@ -86,7 +86,7 @@ export default function DriveScreen() {
           router.push('/profiles');
         }}
         accessibilityRole="button"
-        accessibilityLabel={`Equipment: ${profile.name}. Change`}
+        accessibilityLabel={`Profile: ${profile.name}. Change`}
         style={({ pressed }) => [styles.chip, { backgroundColor: c.surfaceHi, opacity: pressed ? 0.7 : 1 }]}>
         <Feather name={profile.kind === 'ride' ? 'truck' : profile.kind === 'push' ? 'user' : 'tool'} size={15} color={c.textDim} />
         <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: 14, color: c.text, maxWidth: 140 }}>
@@ -163,7 +163,7 @@ export default function DriveScreen() {
       style={({ pressed }) => [styles.setTarget, { borderColor: c.lineStrong, opacity: pressed ? 0.6 : 1 }]}>
       <Feather name="crosshair" size={16} color={c.textDim} />
       <Txt v="small" dim>
-        Set a target speed for {profile.name.toLowerCase()}
+        Set a target speed (optional)
       </Txt>
     </Pressable>
   ) : null;
