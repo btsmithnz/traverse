@@ -51,5 +51,6 @@
     "lint": "expo lint"
   },
   "private": true,
+  "license": "MIT",
   "packageManager": "pnpm@12.16.1"
 }

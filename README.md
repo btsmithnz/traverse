@@ -115,3 +115,7 @@ Before the first store build:
 4. **App Store**: the `location` background mode is used. The review notes
    should say it records a user-started route with the blue location
    indicator showing.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
