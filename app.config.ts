@@ -70,6 +70,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Lets the app draw routes without map tiles when there's no key, since
     // Google Maps crashes the app on Android without one.
     androidMapsKey: Boolean(androidMapsKey),
+    eas: { projectId: '6e654f4b-f7b3-4261-91c6-70367b5baec0' },
   },
   experiments: {
     typedRoutes: true,
