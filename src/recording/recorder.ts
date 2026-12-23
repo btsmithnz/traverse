@@ -22,6 +22,8 @@ type RecorderState = {
   resumedAt: number | null;
   seg: number;
   profileName: string;
+  /** Field work: show area and application. */
+  measureArea: boolean;
   swathM: number;
   rateLHa: number | null;
   distanceM: number;
@@ -42,6 +44,7 @@ const initial: RecorderState = {
   resumedAt: null,
   seg: 0,
   profileName: '',
+  measureArea: false,
   swathM: 1,
   rateLHa: null,
   distanceM: 0,
@@ -148,12 +151,14 @@ export const recorder = {
     const s = useRecorder.getState();
     if (s.status !== 'idle') return;
     const profile = getActiveProfile();
+    const rateLHa = profile.measureArea ? profile.rateLHa : null;
     const now = Date.now();
     const routeId = db.createRoute({
       started_at: now,
       profile_name: profile.name,
       swath_m: profile.swathM,
-      rate_l_ha: profile.rateLHa,
+      rate_l_ha: rateLHa,
+      measure_area: profile.measureArea ? 1 : 0,
     });
     resetWorkingSet(profile.swathM);
     lastT = now - 1000;
@@ -164,8 +169,9 @@ export const recorder = {
       startedAt: now,
       resumedAt: now,
       profileName: profile.name,
+      measureArea: profile.measureArea,
       swathM: profile.swathM,
-      rateLHa: profile.rateLHa,
+      rateLHa,
     });
     return setRecording(true);
   },
@@ -255,6 +261,7 @@ export const recorder = {
       resumedAt: r.status === 'recording' ? r.resumed_at : null,
       seg: r.seg,
       profileName: r.profile_name ?? '',
+      measureArea: r.measure_area === 1,
       swathM: r.swath_m,
       rateLHa: r.rate_l_ha,
       distanceM: builder.distance,

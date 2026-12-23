@@ -32,6 +32,8 @@ export type RouteRow = {
   /** JSON: simplified [[lat, lon], ...][] runs for list thumbnails. */
   preview: string | null;
   notes: string | null;
+  /** 1 = field work: show area and application. 0 = speed, distance and path only. */
+  measure_area: number;
 };
 
 let db: SQLite.SQLiteDatabase | null = null;
@@ -75,6 +77,10 @@ const MIGRATIONS: string[] = [
   CREATE INDEX IF NOT EXISTS points_route_t ON points(route_id, t);
   CREATE INDEX IF NOT EXISTS routes_started ON routes(started_at DESC);
   `,
+  `
+  ALTER TABLE routes ADD COLUMN measure_area INTEGER NOT NULL DEFAULT 0;
+  UPDATE routes SET measure_area = 1 WHERE rate_l_ha IS NOT NULL OR volume_l IS NOT NULL;
+  `,
 ];
 
 export function getDb(): SQLite.SQLiteDatabase {
@@ -100,11 +106,12 @@ export function createRoute(r: {
   profile_name: string;
   swath_m: number;
   rate_l_ha: number | null;
+  measure_area: number;
 }): number {
   const res = getDb().runSync(
-    `INSERT INTO routes (status, started_at, resumed_at, profile_name, swath_m, rate_l_ha)
-     VALUES ('recording', ?, ?, ?, ?, ?)`,
-    [r.started_at, r.started_at, r.profile_name, r.swath_m, r.rate_l_ha],
+    `INSERT INTO routes (status, started_at, resumed_at, profile_name, swath_m, rate_l_ha, measure_area)
+     VALUES ('recording', ?, ?, ?, ?, ?, ?)`,
+    [r.started_at, r.started_at, r.profile_name, r.swath_m, r.rate_l_ha, r.measure_area],
   );
   return Number(res.lastInsertRowId);
 }

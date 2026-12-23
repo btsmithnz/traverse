@@ -17,6 +17,8 @@ export type Profile = {
   id: string;
   name: string;
   kind: EquipmentKind;
+  /** Field work: measure area and application. Off = speed, distance and path only. */
+  measureArea: boolean;
   /** Width covered in one pass (boom, spreader, deck), metres. Used for swath area. */
   swathM: number;
   /** Target ground speed, m/s (null = no target). */
@@ -55,6 +57,7 @@ export const DEFAULT_PROFILES: Profile[] = [
     id: 'push',
     name: 'On foot',
     kind: 'push',
+    measureArea: false,
     swathM: 1.2,
     targetSpeedMs: null,
     toleranceMs: 0.5 * KMH,
@@ -64,6 +67,7 @@ export const DEFAULT_PROFILES: Profile[] = [
     id: 'ride',
     name: 'Vehicle',
     kind: 'ride',
+    measureArea: false,
     swathM: 3,
     targetSpeedMs: null,
     toleranceMs: 0.5 * KMH,
@@ -117,7 +121,13 @@ export const useSettings = create<Settings & Actions>()(
     }),
     {
       name: 'traverse.settings',
-      version: 1,
+      version: 2,
+      // v2 added measureArea. A profile with an application rate was already doing field work.
+      migrate: (persisted, version) => {
+        const s = persisted as Settings;
+        if (version < 2) s.profiles = s.profiles.map((p) => ({ ...p, measureArea: p.rateLHa != null }));
+        return s as Settings & Actions;
+      },
       storage: createJSONStorage(() => syncStorage),
       partialize: (s) => {
         const { set: _s, upsertProfile: _u, deleteProfile: _d, setActiveProfile: _a, ...rest } = s;

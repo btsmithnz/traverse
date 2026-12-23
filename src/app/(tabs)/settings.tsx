@@ -32,9 +32,9 @@ export default function SettingsScreen() {
               icon={p.kind === 'ride' ? 'truck' : p.kind === 'push' ? 'user' : 'tool'}
               label={p.name}
               detail={[
-                `${U.length(p.swathM, s.units, 2).value} ${U.length(p.swathM, s.units).unit} swath`,
+                p.measureArea ? `${U.length(p.swathM, s.units, 2).value} ${U.length(p.swathM, s.units).unit} swath` : 'Speed and distance',
                 p.targetSpeedMs != null ? `target ${U.speed(p.targetSpeedMs, s.units).value} ${U.speedUnit(s.units)}` : null,
-                p.rateLHa != null ? `${U.rate(p.rateLHa, s.units).value} ${U.rateUnit(s.units)}` : null,
+                p.measureArea && p.rateLHa != null ? `${U.rate(p.rateLHa, s.units).value} ${U.rateUnit(s.units)}` : null,
               ]
                 .filter((x): x is string => x != null)
                 .map(keepTogether)

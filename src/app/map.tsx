@@ -47,7 +47,9 @@ export default function MapScreen() {
 
   const runs = saved ? saved.a.runs : rec.runs;
   const swathM = saved ? saved.r.swath_m : rec.swathM;
-  const box = saved && boxParam === '1' ? saved.a.box?.corners ?? null : null;
+  // Swath and area only mean something for field work.
+  const measureArea = saved ? saved.r.measure_area === 1 : rec.measureArea;
+  const box = measureArea && saved && boxParam === '1' ? saved.a.box?.corners ?? null : null;
 
   // Follow the operator while live.
   useEffect(() => {
@@ -58,6 +60,8 @@ export default function MapScreen() {
   const top = insets.top + 10;
   const live = !saved;
   const recording = rec.status !== 'idle';
+  const movingMs = saved ? saved.a.movingMs : rec.movingMs;
+  const avg = movingMs > 5000 ? (saved ? saved.a.distanceM : rec.distanceM) / (movingMs / 1000) : null;
   const area = U.area(saved ? saved.a.coveredM2 : rec.coveredM2, units);
 
   return (
@@ -66,7 +70,7 @@ export default function MapScreen() {
         ref={ref}
         runs={runs}
         swathM={swathM}
-        showSwath={showSwath}
+        showSwath={measureArea && showSwath}
         box={box}
         mapStyle={mapStyle}
         showsUser={live}
@@ -89,12 +93,14 @@ export default function MapScreen() {
               onPress={() => setSetting('mapStyle', mapStyle === 'hybrid' ? 'standard' : 'hybrid')}
             />
           ) : null}
-          <IconButton
-            icon="maximize"
-            label={showSwath ? 'Hide swath' : 'Show swath'}
-            tone={showSwath ? 'accent' : 'overlay'}
-            onPress={() => setShowSwath((v) => !v)}
-          />
+          {measureArea ? (
+            <IconButton
+              icon="maximize"
+              label={showSwath ? 'Hide swath' : 'Show swath'}
+              tone={showSwath ? 'accent' : 'overlay'}
+              onPress={() => setShowSwath((v) => !v)}
+            />
+          ) : null}
           {live && mapTilesAvailable ? (
             <IconButton
               icon="crosshair"
@@ -136,7 +142,7 @@ export default function MapScreen() {
               <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Mini label="Time" value={U.duration(elapsedMs(rec, now))} />
                 <Mini label="Distance" {...U.distance(rec.distanceM, units)} />
-                <Mini label="Area" value={area.value} unit={area.unit} />
+                {measureArea ? <Mini label="Area" value={area.value} unit={area.unit} /> : <Mini label="Avg" {...U.speed(avg, units)} />}
               </View>
             ) : (
               <Txt v="small" dim style={{ flex: 1 }}>
@@ -147,8 +153,17 @@ export default function MapScreen() {
         ) : saved ? (
           <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
             <Mini label="Distance" {...U.distance(saved.a.distanceM, units)} />
-            <Mini label="Swath area" value={area.value} unit={area.unit} />
-            <Mini label="Swath" {...U.length(saved.r.swath_m, units, 2)} />
+            {measureArea ? (
+              <>
+                <Mini label="Swath area" value={area.value} unit={area.unit} />
+                <Mini label="Swath" {...U.length(saved.r.swath_m, units, 2)} />
+              </>
+            ) : (
+              <>
+                <Mini label="Time" value={U.duration(saved.r.active_ms)} />
+                <Mini label="Avg moving" {...U.speed(avg, units)} />
+              </>
+            )}
           </View>
         ) : null}
       </View>

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RouteMap } from '@/components/route-map';
@@ -79,6 +79,7 @@ export default function RouteDetail() {
     );
   }
 
+  const measureArea = route.measure_area === 1;
   const durationMs = route.active_ms;
   // Average while moving: stops to refill or chat don't drag it down, which
   // matters for the nozzle-flow calculation below.
@@ -125,8 +126,8 @@ export default function RouteDetail() {
             <RouteMap
               runs={analysis.runs}
               swathM={route.swath_m}
-              showSwath={method === 'swath'}
-              box={method === 'box' ? analysis.box?.corners : null}
+              showSwath={measureArea && method === 'swath'}
+              box={measureArea && method === 'box' ? analysis.box?.corners : null}
               mapStyle={mapStyle}
               fitPadding={{ top: insets.top + 60, right: 36, bottom: 36, left: 36 }}
               fitOnReady
@@ -203,148 +204,164 @@ export default function RouteDetail() {
             ))}
           </View>
 
-          {/* Area */}
-          <View>
-            <SectionLabel>Area</SectionLabel>
-            <Card style={{ gap: 16 }}>
-              <Segmented<AreaMethod>
-                value={method}
-                onChange={setMethod}
-                options={[
-                  { value: 'swath', label: 'Swath' },
-                  { value: 'enclosed', label: 'Enclosed' },
-                  { value: 'box', label: 'Box' },
-                ]}
-              />
-              {area ? (
-                <View style={{ gap: 2 }}>
-                  <Readout value={area.value} unit={area.unit} size={56} weight="numBold" />
-                  <Txt dim>
-                    {area.secondary.value} {area.secondary.unit}
-                  </Txt>
-                </View>
-              ) : (
-                <ActivityIndicator color={c.accentInk} style={{ alignSelf: 'flex-start', height: 60 }} />
-              )}
-              <Txt v="small" dim>
-                {method === 'swath'
-                  ? 'Ground covered by your swath width along the path. Overlapping passes are only counted once.'
-                  : method === 'enclosed'
-                    ? 'Area inside the outline of the route, holes filled in. Walk the edge of a lawn or field to measure it, or cover it in passes.'
-                    : 'Smallest rectangle, at any angle, that fits around the whole route.'}
-              </Txt>
-              {analysis && method === 'swath' ? (
-                <>
-                  <Divider />
-                  <View style={{ flexDirection: 'row', gap: 16 }}>
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Txt v="label" faint>
-                        Overlap
-                      </Txt>
-                      <Readout value={`${Math.round(analysis.overlap * 100)}`} unit="%" size={26} color={analysis.overlap > 0.15 ? c.warn : c.text} />
-                    </View>
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Txt v="label" faint>
-                        Covered incl. overlap
-                      </Txt>
-                      <Readout {...U.area(analysis.appliedM2, units)} size={26} />
-                    </View>
-                  </View>
-                  <Divider />
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <View style={{ gap: 2, flex: 1 }}>
-                      <Txt v="bodyStrong">Swath width</Txt>
-                      <Txt v="small" dim>
-                        Adjust to recalculate
-                      </Txt>
-                    </View>
-                    <Stepper
-                      value={U.lengthToDisplay(route.swath_m, units)}
-                      step={units === 'metric' ? 0.1 : 0.5}
-                      min={units === 'metric' ? 0.1 : 0.5}
-                      max={units === 'metric' ? 40 : 130}
-                      format={(v) => U.trimNum(v, 2)}
-                      unit={units === 'metric' ? 'm' : 'ft'}
-                      onChange={(v) => patch({ swath_m: U.lengthFromDisplay(v, units) })}
-                    />
-                  </View>
-                </>
-              ) : null}
-              {analysis?.box && method === 'box' ? (
-                <>
-                  <Divider />
-                  <Txt dim>
-                    {U.length(analysis.box.lengthM, units).value} × {U.length(analysis.box.widthM, units).value} {units === 'metric' ? 'm' : 'ft'}
-                  </Txt>
-                </>
-              ) : null}
-            </Card>
-          </View>
-
-          {/* Application */}
-          <View>
-            <SectionLabel>Application</SectionLabel>
-            {!(appOpen || rateLHa != null || volumeL != null) ? (
-              <Card style={{ gap: 12 }}>
-                <Txt v="small" dim>
-                  For spraying or spreading: work out the product needed, or the rate you actually applied.
-                </Txt>
-                <Button label="Add application rate" icon="droplet" variant="ghost" onPress={() => setAppOpen(true)} />
-              </Card>
-            ) : (
-            <Card style={{ gap: 14 }}>
-              <Txt v="small" dim>
-                Uses the {method === 'swath' ? 'swath' : method === 'enclosed' ? 'enclosed' : 'box'} area above.
-              </Txt>
-              <View style={{ gap: 8 }}>
-                <Txt v="bodyStrong">Application rate</Txt>
-                <NumberField
-                  value={rateLHa != null ? U.rateToDisplay(rateLHa, units) : null}
-                  onChange={(v) => patch({ rate_l_ha: v != null ? U.rateFromDisplay(v, units) : null })}
-                  unit={U.rateUnit(units)}
-                  placeholder="e.g. 400"
-                />
-                {rateLHa != null && ha != null ? (
-                  <ResultLine label="Product needed" q={U.volume(rateLHa * ha, units)} />
-                ) : null}
-              </View>
-              <Divider />
-              <View style={{ gap: 8 }}>
-                <Txt v="bodyStrong">Volume actually used</Txt>
-                <NumberField
-                  value={volumeL != null ? U.volumeToDisplay(volumeL, units) : null}
-                  onChange={(v) => patch({ volume_l: v != null ? U.volumeFromDisplay(v, units) : null })}
-                  unit={U.volumeUnit(units)}
-                  placeholder="e.g. 25"
-                />
-                {volumeL != null && ha != null && ha > 0 ? (
-                  <ResultLine
-                    label="Actual rate"
-                    q={U.rate(volumeL / ha, units)}
-                    note={
-                      rateLHa
-                        ? `${volumeL / ha > rateLHa ? '+' : ''}${Math.round(((volumeL / ha - rateLHa) / rateLHa) * 100)}% vs target`
-                        : undefined
-                    }
+          {/* Area and application: only for field work, but any route can opt in */}
+          {measureArea ? (
+            <>
+              <View>
+                <SectionLabel>Area</SectionLabel>
+                <Card style={{ gap: 16 }}>
+                  <Segmented<AreaMethod>
+                    value={method}
+                    onChange={setMethod}
+                    options={[
+                      { value: 'swath', label: 'Swath' },
+                      { value: 'enclosed', label: 'Enclosed' },
+                      { value: 'box', label: 'Box' },
+                    ]}
                   />
-                ) : null}
-              </View>
-              {rateLHa != null && avgMs != null && avgMs > 0.2 ? (
-                <>
+                  {area ? (
+                    <View style={{ gap: 2 }}>
+                      <Readout value={area.value} unit={area.unit} size={56} weight="numBold" />
+                      <Txt dim>
+                        {area.secondary.value} {area.secondary.unit}
+                      </Txt>
+                    </View>
+                  ) : (
+                    <ActivityIndicator color={c.accentInk} style={{ alignSelf: 'flex-start', height: 60 }} />
+                  )}
+                  <Txt v="small" dim>
+                    {method === 'swath'
+                      ? 'Ground covered by your swath width along the path. Overlapping passes are only counted once.'
+                      : method === 'enclosed'
+                        ? 'Area inside the outline of the route, holes filled in. Walk the edge of a lawn or field to measure it, or cover it in passes.'
+                        : 'Smallest rectangle, at any angle, that fits around the whole route.'}
+                  </Txt>
+                  {analysis && method === 'swath' ? (
+                    <>
+                      <Divider />
+                      <View style={{ flexDirection: 'row', gap: 16 }}>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Txt v="label" faint>
+                            Overlap
+                          </Txt>
+                          <Readout value={`${Math.round(analysis.overlap * 100)}`} unit="%" size={26} color={analysis.overlap > 0.15 ? c.warn : c.text} />
+                        </View>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Txt v="label" faint>
+                            Covered incl. overlap
+                          </Txt>
+                          <Readout {...U.area(analysis.appliedM2, units)} size={26} />
+                        </View>
+                      </View>
+                      <Divider />
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <View style={{ gap: 2, flex: 1 }}>
+                          <Txt v="bodyStrong">Swath width</Txt>
+                          <Txt v="small" dim>
+                            Adjust to recalculate
+                          </Txt>
+                        </View>
+                        <Stepper
+                          value={U.lengthToDisplay(route.swath_m, units)}
+                          step={units === 'metric' ? 0.1 : 0.5}
+                          min={units === 'metric' ? 0.1 : 0.5}
+                          max={units === 'metric' ? 40 : 130}
+                          format={(v) => U.trimNum(v, 2)}
+                          unit={units === 'metric' ? 'm' : 'ft'}
+                          onChange={(v) => patch({ swath_m: U.lengthFromDisplay(v, units) })}
+                        />
+                      </View>
+                    </>
+                  ) : null}
+                  {analysis?.box && method === 'box' ? (
+                    <>
+                      <Divider />
+                      <Txt dim>
+                        {U.length(analysis.box.lengthM, units).value} × {U.length(analysis.box.widthM, units).value} {units === 'metric' ? 'm' : 'ft'}
+                      </Txt>
+                    </>
+                  ) : null}
                   <Divider />
-                  <View style={{ flexDirection: 'row', gap: 10 }}>
-                    <Feather name="info" size={16} color={c.textDim} style={{ marginTop: 2 }} />
-                    <Txt v="small" dim style={{ flex: 1 }}>
-                      At your moving average {U.speed(avgMs, units).value} {U.speedUnit(units)} with a {U.trimNum(U.lengthToDisplay(route.swath_m, units), 2)}{' '}
-                      {units === 'metric' ? 'm' : 'ft'} swath, hitting {U.rate(rateLHa, units).value} {U.rateUnit(units)} needs a total output of{' '}
-                      {U.volume(U.requiredFlowLMin(rateLHa, avgMs, route.swath_m), units).value} {U.volumeUnit(units)}/min.
+                  <Pressable
+                    onPress={() => patch({ measure_area: 0 })}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    style={({ pressed }) => ({ alignSelf: 'flex-start', opacity: pressed ? 0.6 : 1 })}>
+                    <Txt v="small" dim>
+                      Hide area for this route
                     </Txt>
+                  </Pressable>
+                </Card>
+              </View>
+
+              {/* Application */}
+              <View>
+                <SectionLabel>Application</SectionLabel>
+                {!(appOpen || rateLHa != null || volumeL != null) ? (
+                  <Card style={{ gap: 12 }}>
+                    <Txt v="small" dim>
+                      For spraying or spreading: work out the product needed, or the rate you actually applied.
+                    </Txt>
+                    <Button label="Add application rate" icon="droplet" variant="ghost" onPress={() => setAppOpen(true)} />
+                  </Card>
+                ) : (
+                <Card style={{ gap: 14 }}>
+                  <Txt v="small" dim>
+                    Uses the {method === 'swath' ? 'swath' : method === 'enclosed' ? 'enclosed' : 'box'} area above.
+                  </Txt>
+                  <View style={{ gap: 8 }}>
+                    <Txt v="bodyStrong">Application rate</Txt>
+                    <NumberField
+                      value={rateLHa != null ? U.rateToDisplay(rateLHa, units) : null}
+                      onChange={(v) => patch({ rate_l_ha: v != null ? U.rateFromDisplay(v, units) : null })}
+                      unit={U.rateUnit(units)}
+                      placeholder="e.g. 400"
+                    />
+                    {rateLHa != null && ha != null ? (
+                      <ResultLine label="Product needed" q={U.volume(rateLHa * ha, units)} />
+                    ) : null}
                   </View>
-                </>
-              ) : null}
-            </Card>
-            )}
-          </View>
+                  <Divider />
+                  <View style={{ gap: 8 }}>
+                    <Txt v="bodyStrong">Volume actually used</Txt>
+                    <NumberField
+                      value={volumeL != null ? U.volumeToDisplay(volumeL, units) : null}
+                      onChange={(v) => patch({ volume_l: v != null ? U.volumeFromDisplay(v, units) : null })}
+                      unit={U.volumeUnit(units)}
+                      placeholder="e.g. 25"
+                    />
+                    {volumeL != null && ha != null && ha > 0 ? (
+                      <ResultLine
+                        label="Actual rate"
+                        q={U.rate(volumeL / ha, units)}
+                        note={
+                          rateLHa
+                            ? `${volumeL / ha > rateLHa ? '+' : ''}${Math.round(((volumeL / ha - rateLHa) / rateLHa) * 100)}% vs target`
+                            : undefined
+                        }
+                      />
+                    ) : null}
+                  </View>
+                  {rateLHa != null && avgMs != null && avgMs > 0.2 ? (
+                    <>
+                      <Divider />
+                      <View style={{ flexDirection: 'row', gap: 10 }}>
+                        <Feather name="info" size={16} color={c.textDim} style={{ marginTop: 2 }} />
+                        <Txt v="small" dim style={{ flex: 1 }}>
+                          At your moving average {U.speed(avgMs, units).value} {U.speedUnit(units)} with a {U.trimNum(U.lengthToDisplay(route.swath_m, units), 2)}{' '}
+                          {units === 'metric' ? 'm' : 'ft'} swath, hitting {U.rate(rateLHa, units).value} {U.rateUnit(units)} needs a total output of{' '}
+                          {U.volume(U.requiredFlowLMin(rateLHa, avgMs, route.swath_m), units).value} {U.volumeUnit(units)}/min.
+                        </Txt>
+                      </View>
+                    </>
+                  ) : null}
+                </Card>
+                )}
+              </View>
+            </>
+          ) : (
+            <Button label="Measure area" icon="maximize" variant="ghost" onPress={() => patch({ measure_area: 1 })} />
+          )}
 
           {/* Export */}
           <View>

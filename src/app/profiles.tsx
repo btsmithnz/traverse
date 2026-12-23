@@ -38,7 +38,7 @@ export default function ProfilesSheet() {
             <View style={{ flex: 1, gap: 2 }}>
               <Txt v="bodyStrong">{p.name}</Txt>
               <Txt v="small" dim>
-                {U.length(p.swathM, units, 2).value} {U.length(p.swathM, units).unit} swath
+                {p.measureArea ? `${U.length(p.swathM, units, 2).value} ${U.length(p.swathM, units).unit} swath` : 'Speed and distance'}
                 {p.targetSpeedMs != null ? ` · target ${U.speed(p.targetSpeedMs, units).value} ${U.speedUnit(units)}` : ''}
               </Txt>
             </View>

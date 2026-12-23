@@ -30,6 +30,7 @@ RECORD A ROUTE
 • Keeps recording with the screen off, and picks up again if the app is closed.
 
 MEASURE AREA, THREE WAYS
+Turn on Measure area in a profile, or on any saved route.
 • Swath: ground covered by your pass width (a boom, spreader or mower deck), with overlap counted once and shown as a %.
 • Enclosed: the area inside the route. Walk a lawn's or field's edge to measure it, or cover it in passes.
 • Box: the smallest rectangle around the route.
@@ -81,7 +82,7 @@ Traverse is a GPS speedometer and route recorder, for everyday speed checks thro
 
 Background location (UIBackgroundModes: location): it's only used while a recording the user started is running, so the route, distance and area keep recording if the screen locks or the user switches app. The blue location indicator shows during this time. The app only asks for "While Using" permission, never "Always".
 
-To test: allow location, tap Record on the Drive tab and walk or drive a short distance, then press and hold Finish to see the route, map and area. No account or sign-in is needed.
+To test: allow location, tap Record on the Drive tab and walk or drive a short distance, then press and hold Finish to see the route and map. Tap Measure area on the route to see its area. No account or sign-in is needed.
 ```
 
 ## Google Play

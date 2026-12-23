@@ -8,7 +8,7 @@ Traverse is a GPS speedometer and route recorder for a wide range of users. Keep
 - **Routes**: recording speed, distance and path over a walk, ride or drive.
 - **Field work**: spraying, spreading and mowing, with target speeds, swath and enclosed area, and application rates (L/ha).
 
-The core (speed, recording, map, export) must make sense without any spraying knowledge. Industry features (pass width, target speed, application rate) are opt-in through profiles, so don't put them in the way of speed-only users. Distance comes before area in summaries. Everything stays on the device: no accounts or backend.
+The core (speed, recording, map, export) must make sense without any spraying knowledge. Industry features (area, pass width, target speed, application rate) are opt-in through profiles, so don't put them in the way of speed-only users. Area and swath only show when a profile's `measureArea` (saved on the route as `measure_area`) is on. Distance comes before area in summaries. Everything stays on the device: no accounts or backend.
 
 ## Expo has changed — do not trust your training data
 

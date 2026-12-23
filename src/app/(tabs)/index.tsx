@@ -50,8 +50,6 @@ export default function DriveScreen() {
 
   const elapsed = elapsedMs(rec, now);
   const avg = rec.movingMs > 5000 ? rec.distanceM / (rec.movingMs / 1000) : null;
-  const swath = active ? rec.swathM : profile.swathM;
-  const rateLHa = active ? rec.rateLHa : profile.rateLHa;
 
   const onStart = async () => {
     haptic('heavy');
@@ -92,9 +90,9 @@ export default function DriveScreen() {
         <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: 14, color: c.text, maxWidth: 140 }}>
           {active ? rec.profileName : profile.name}
         </Text>
-        {!active ? (
+        {!active && profile.measureArea ? (
           <Text style={{ fontFamily: font.medium, fontSize: 13, color: c.textDim }}>
-            {U.trimNum(U.lengthToDisplay(swath, units), 2)} {units === 'metric' ? 'm' : 'ft'}
+            {U.trimNum(U.lengthToDisplay(profile.swathM, units), 2)} {units === 'metric' ? 'm' : 'ft'}
           </Text>
         ) : null}
         {!active ? <Feather name="chevron-down" size={15} color={c.textDim} /> : null}
@@ -173,10 +171,13 @@ export default function DriveScreen() {
     ? [
         { label: rec.status === 'paused' ? 'Time · paused' : 'Time', value: U.duration(elapsed) },
         { label: 'Distance', ...U.distance(rec.distanceM, units) },
-        { label: 'Area', value: area.value, unit: area.unit, sub: `${area.secondary.value} ${area.secondary.unit}` },
-        rateLHa
-          ? { label: 'Product', ...U.volume((rateLHa * rec.coveredM2) / 10_000, units), sub: `at ${U.rate(rateLHa, units).value} ${U.rateUnit(units)}` }
+        ...(rec.measureArea
+          ? [{ label: 'Area', value: area.value, unit: area.unit, sub: `${area.secondary.value} ${area.secondary.unit}` }]
+          : []),
+        rec.rateLHa
+          ? { label: 'Product', ...U.volume((rec.rateLHa * rec.coveredM2) / 10_000, units), sub: `at ${U.rate(rec.rateLHa, units).value} ${U.rateUnit(units)}` }
           : { label: 'Avg moving', ...U.speed(avg, units) },
+        ...(rec.measureArea ? [] : [{ label: 'Max speed', ...U.speed(rec.maxSpeedMs, units) }]),
       ]
     : [
         {
@@ -281,7 +282,7 @@ export default function DriveScreen() {
     <Pressable onPress={() => void Linking.openSettings()} style={[styles.banner, { backgroundColor: c.warnSoft }]}>
       <Feather name="alert-triangle" size={16} color={c.warn} />
       <Txt v="small" color={c.warn} style={{ flex: 1 }}>
-        Precise location is off, so speed and area will be wrong. Tap to turn it on.
+        Precise location is off, so speed and distance will be wrong. Tap to turn it on.
       </Txt>
     </Pressable>
   ) : null;

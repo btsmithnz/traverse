@@ -24,6 +24,7 @@ export default function ProfileEditor() {
         id: newProfileId(),
         name: '',
         kind: 'push',
+        measureArea: false,
         swathM: 1,
         targetSpeedMs: null,
         toleranceMs: 0.5 * KMH,
@@ -101,26 +102,6 @@ export default function ProfileEditor() {
         </View>
 
         <View>
-          <SectionLabel>Swath width</SectionLabel>
-          <Card style={{ gap: 12 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Txt v="small" dim style={{ flex: 1, paddingRight: 12 }}>
-                The width you cover in one pass, such as a spray boom, spreader or mower deck. Used for swath area.
-              </Txt>
-              <Stepper
-                value={U.lengthToDisplay(draft.swathM, units)}
-                step={units === 'metric' ? 0.1 : 0.5}
-                min={units === 'metric' ? 0.1 : 0.5}
-                max={units === 'metric' ? 40 : 130}
-                format={(v) => U.trimNum(v, 2)}
-                unit={lengthUnit}
-                onChange={(v) => set('swathM', U.lengthFromDisplay(v, units))}
-              />
-            </View>
-          </Card>
-        </View>
-
-        <View>
           <SectionLabel>Target speed</SectionLabel>
           <Card style={{ gap: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -163,38 +144,75 @@ export default function ProfileEditor() {
         </View>
 
         <View>
-          <SectionLabel>Application rate</SectionLabel>
-          <Card style={{ gap: 14 }}>
-            <Txt v="small" dim>
-              Optional, for spraying or spreading. Shows the product needed while recording and on each route.
-            </Txt>
-            <NumberField
-              value={draft.rateLHa != null ? Number(U.rateToDisplay(draft.rateLHa, units).toFixed(2)) : null}
-              onChange={(v) => set('rateLHa', v != null && v > 0 ? U.rateFromDisplay(v, units) : null)}
-              unit={U.rateUnit(units)}
-              placeholder="e.g. 400"
-            />
-            {flow != null ? (
-              <View style={[styles.calc, { backgroundColor: c.accentSoft }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Feather name="droplet" size={15} color={c.accentInk} />
-                  <Txt v="label" color={c.accentInk}>
-                    Calibration
-                  </Txt>
-                </View>
-                <Readout value={U.volume(flow, units).value} unit={`${U.volumeUnit(units)}/min total`} size={34} color={c.accentInk} unitColor={c.accentInk} />
-                <Txt v="small" dim>
-                  Total output needed across the boom to apply {U.rate(draft.rateLHa!, units).value} {U.rateUnit(units)} at{' '}
-                  {U.speed(draft.targetSpeedMs, units).value} {U.speedUnit(units)} over {U.trimNum(U.lengthToDisplay(draft.swathM, units), 2)} {lengthUnit}.
-                </Txt>
-              </View>
-            ) : draft.rateLHa != null ? (
-              <Txt v="small" faint>
-                Set a target speed to see the nozzle output this needs.
+          <SectionLabel>Field work</SectionLabel>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt v="bodyStrong">Measure area</Txt>
+              <Txt v="small" dim>
+                For spraying, spreading or mowing. Shows the area you cover as you record.
               </Txt>
-            ) : null}
+            </View>
+            <Toggle value={draft.measureArea} onChange={(on) => set('measureArea', on)} />
           </Card>
         </View>
+
+        {draft.measureArea ? (
+          <>
+            <View>
+              <SectionLabel>Swath width</SectionLabel>
+              <Card style={{ gap: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Txt v="small" dim style={{ flex: 1, paddingRight: 12 }}>
+                    The width you cover in one pass, such as a spray boom, spreader or mower deck. Used for swath area.
+                  </Txt>
+                  <Stepper
+                    value={U.lengthToDisplay(draft.swathM, units)}
+                    step={units === 'metric' ? 0.1 : 0.5}
+                    min={units === 'metric' ? 0.1 : 0.5}
+                    max={units === 'metric' ? 40 : 130}
+                    format={(v) => U.trimNum(v, 2)}
+                    unit={lengthUnit}
+                    onChange={(v) => set('swathM', U.lengthFromDisplay(v, units))}
+                  />
+                </View>
+              </Card>
+            </View>
+
+            <View>
+              <SectionLabel>Application rate</SectionLabel>
+              <Card style={{ gap: 14 }}>
+                <Txt v="small" dim>
+                  Optional, for spraying or spreading. Shows the product needed while recording and on each route.
+                </Txt>
+                <NumberField
+                  value={draft.rateLHa != null ? Number(U.rateToDisplay(draft.rateLHa, units).toFixed(2)) : null}
+                  onChange={(v) => set('rateLHa', v != null && v > 0 ? U.rateFromDisplay(v, units) : null)}
+                  unit={U.rateUnit(units)}
+                  placeholder="e.g. 400"
+                />
+                {flow != null ? (
+                  <View style={[styles.calc, { backgroundColor: c.accentSoft }]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <Feather name="droplet" size={15} color={c.accentInk} />
+                      <Txt v="label" color={c.accentInk}>
+                        Calibration
+                      </Txt>
+                    </View>
+                    <Readout value={U.volume(flow, units).value} unit={`${U.volumeUnit(units)}/min total`} size={34} color={c.accentInk} unitColor={c.accentInk} />
+                    <Txt v="small" dim>
+                      Total output needed across the boom to apply {U.rate(draft.rateLHa!, units).value} {U.rateUnit(units)} at{' '}
+                      {U.speed(draft.targetSpeedMs, units).value} {U.speedUnit(units)} over {U.trimNum(U.lengthToDisplay(draft.swathM, units), 2)} {lengthUnit}.
+                    </Txt>
+                  </View>
+                ) : draft.rateLHa != null ? (
+                  <Txt v="small" faint>
+                    Set a target speed to see the nozzle output this needs.
+                  </Txt>
+                ) : null}
+              </Card>
+            </View>
+          </>
+        ) : null}
 
         {!isNew ? (
           <View style={{ gap: 10 }}>

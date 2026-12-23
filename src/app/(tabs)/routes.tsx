@@ -41,7 +41,7 @@ export default function RoutesScreen() {
     return {
       count: list.length,
       distance: list.reduce((s, r) => s + r.distance_m, 0),
-      area: list.reduce((s, r) => s + (r.covered_m2 ?? 0), 0),
+      area: list.reduce((s, r) => s + (r.measure_area ? r.covered_m2 ?? 0 : 0), 0),
       time: list.reduce((s, r) => s + r.active_ms, 0),
     };
   }, [routes]);
@@ -93,7 +93,7 @@ function RouteCard({ r }: { r: RouteRow }) {
       return [];
     }
   }, [r.preview]);
-  const area = r.covered_m2 != null ? U.area(r.covered_m2, units) : null;
+  const area = r.measure_area && r.covered_m2 != null ? U.area(r.covered_m2, units) : null;
   const dist = U.distance(r.distance_m, units);
   return (
     <Pressable
@@ -132,7 +132,7 @@ function Empty() {
         No routes yet
       </Txt>
       <Txt dim center>
-        Tap Start recording on the Drive screen. Distance, path and area are saved here on your phone.
+        Tap Start recording on the Drive screen. Speed, distance and path are saved here on your phone.
       </Txt>
     </View>
   );

@@ -12,16 +12,17 @@ on the phone.
 - **Drive**: a large, glanceable ground-speed read-out with GPS accuracy.
   Optionally set a target speed on a profile to get a "hold it in the box"
   band that turns green when you're on target and amber when you're not.
-- **Record**: timer, distance, live area and average moving speed (top speed
-  is on the saved route). Pause and resume, for example at a refill or a break. Press and hold
+- **Record**: timer, distance, average moving speed and top speed, plus live
+  area on field work profiles. Pause and resume, for example at a refill or a break. Press and hold
   to finish, so a bump can't end a recording. Recording keeps going with the
   screen off.
 - **Map**: satellite map, live while recording or for any saved route. The
-  path is drawn with its swath width to scale.
+  path is drawn with its swath width to scale for field work.
 - **Profiles**: one per way you get about (on foot, a bike, a car, a ride-on
-  mower or sprayer). Each has a pass width and optional target speed and
-  application rate. Speed-only users can ignore them.
-- **Area**, three ways:
+  mower or sprayer), each with an optional target speed. Turn on **Measure
+  area** for field work to set a pass width and application rate.
+- **Area**, for routes recorded with a Measure area profile, or any saved
+  route once you tap Measure area. Three ways:
   - **Swath**: ground covered by the profile's pass width along the path,
     with overlapping passes counted once. Also shows overlap % and the area
     covered including overlap.

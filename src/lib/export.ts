@@ -76,13 +76,17 @@ export function toGeoJson(r: RouteRow, a: RouteAnalysis): string {
         name: routeTitle(r),
         started: new Date(r.started_at).toISOString(),
         distance_m: Math.round(a.distanceM * 10) / 10,
-        swath_m: r.swath_m,
-        swath_area_m2: Math.round(a.coveredM2),
-        applied_area_m2: Math.round(a.appliedM2),
-        enclosed_area_m2: Math.round(a.enclosedM2),
-        box_area_m2: a.box ? Math.round(a.box.areaM2) : null,
-        rate_l_ha: r.rate_l_ha,
-        volume_l: r.volume_l,
+        ...(r.measure_area
+          ? {
+              swath_m: r.swath_m,
+              swath_area_m2: Math.round(a.coveredM2),
+              applied_area_m2: Math.round(a.appliedM2),
+              enclosed_area_m2: Math.round(a.enclosedM2),
+              box_area_m2: a.box ? Math.round(a.box.areaM2) : null,
+              rate_l_ha: r.rate_l_ha,
+              volume_l: r.volume_l,
+            }
+          : null),
       },
       geometry: {
         type: 'MultiLineString',
@@ -90,7 +94,7 @@ export function toGeoJson(r: RouteRow, a: RouteAnalysis): string {
       },
     },
   ];
-  if (a.box) {
+  if (r.measure_area && a.box) {
     const ring = [...a.box.corners, a.box.corners[0]].map((p) => [Number(p.longitude.toFixed(7)), Number(p.latitude.toFixed(7))]);
     features.push({ type: 'Feature', properties: { kind: 'bounding_box', area_m2: Math.round(a.box.areaM2) }, geometry: { type: 'Polygon', coordinates: [ring] } });
   }
