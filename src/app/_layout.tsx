@@ -64,6 +64,9 @@ function Shell() {
       <Stack
         screenOptions={{
           headerShown: false,
+          // On iOS the navigator sets this, not <StatusBar>, and defaults to the
+          // phone's scheme: black on black in our dark theme on a light phone.
+          statusBarStyle: c.scheme === 'dark' ? 'light' : 'dark',
           contentStyle: { backgroundColor: c.bg },
           headerStyle: { backgroundColor: c.bg },
           headerTintColor: c.text,

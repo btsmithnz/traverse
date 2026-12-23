@@ -43,3 +43,6 @@ example
 /android
 
 .env
+
+# store screenshots (large, kept locally)
+/docs/screenshots

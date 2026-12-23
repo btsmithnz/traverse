@@ -30,6 +30,7 @@ export default function MapScreen() {
   const ref = useRef<RouteMapHandle>(null);
   const [showSwath, setShowSwath] = useState(true);
   const [follow, setFollow] = useState(!routeId);
+  const [sheetH, setSheetH] = useState(86);
 
   const saved = useMemo(() => {
     if (!routeId) return null;
@@ -71,6 +72,7 @@ export default function MapScreen() {
         showsUser={live}
         initial={fix ? { latitude: fix.lat, longitude: fix.lon } : null}
         fitPadding={{ top: top + 70, right: 40, bottom: 200, left: 40 }}
+        coveredBottom={insets.bottom + 12 + sheetH}
         onUserPan={() => setFollow(false)}
         fitOnReady={!!saved || rec.runs.flat().length > 1}
       />
@@ -118,7 +120,9 @@ export default function MapScreen() {
         </View>
       </View>
 
-      <View style={[styles.sheet, { bottom: insets.bottom + 12, backgroundColor: c.scheme === 'dark' ? 'rgba(10,11,9,0.92)' : 'rgba(255,255,255,0.94)', borderColor: c.line }]}>
+      <View
+        onLayout={(e) => setSheetH(Math.round(e.nativeEvent.layout.height))}
+        style={[styles.sheet, { bottom: insets.bottom + 12, backgroundColor: c.scheme === 'dark' ? 'rgba(10,11,9,0.92)' : 'rgba(255,255,255,0.94)', borderColor: c.line }]}>
         {live ? (
           <>
             <View style={{ alignItems: 'flex-start', minWidth: 96 }}>

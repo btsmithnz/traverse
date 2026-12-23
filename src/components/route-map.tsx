@@ -22,6 +22,11 @@ type Props = {
   showsUser?: boolean;
   /** Padding used when fitting the route, to clear overlay UI. */
   fitPadding?: { top: number; right: number; bottom: number; left: number };
+  /**
+   * Height of UI covering the bottom of the map. Keeps the Apple/Google logo
+   * and legal link visible above it, as both providers require.
+   */
+  coveredBottom?: number;
   initial?: LatLng | null;
   onUserPan?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -64,7 +69,7 @@ function regionFor(points: LatLng[], fallback?: LatLng | null): Region | undefin
  * and the bounding box.
  */
 const TileMap = forwardRef<RouteMapHandle, Props>(function TileMap(
-  { runs, swathM, showSwath, box, mapStyle, showsUser, fitPadding, initial, onUserPan, style, interactive = true, fitOnReady },
+  { runs, swathM, showSwath, box, mapStyle, showsUser, fitPadding, coveredBottom = 0, initial, onUserPan, style, interactive = true, fitOnReady },
   ref,
 ) {
   const c = useTheme();
@@ -76,7 +81,9 @@ const TileMap = forwardRef<RouteMapHandle, Props>(function TileMap(
     initialRegion ? (initialRegion.latitudeDelta * 111_320) / 600 : 0.5,
   );
 
-  const pad = fitPadding ?? { top: 40, right: 40, bottom: 40, left: 40 };
+  const basePad = fitPadding ?? { top: 40, right: 40, bottom: 40, left: 40 };
+  // Fitting adds this on top of mapPadding, so don't count the covered part twice.
+  const pad = { ...basePad, bottom: Math.max(0, basePad.bottom - coveredBottom) };
 
   useImperativeHandle(ref, () => ({
     fit: (animated = true) => {
@@ -104,6 +111,7 @@ const TileMap = forwardRef<RouteMapHandle, Props>(function TileMap(
         ref={map}
         style={{ flex: 1 }}
         initialRegion={initialRegion}
+        mapPadding={coveredBottom ? { top: 0, right: 0, bottom: coveredBottom, left: 0 } : undefined}
         mapType={mapStyle}
         userInterfaceStyle={c.scheme}
         customMapStyle={Platform.OS === 'android' && mapStyle === 'standard' && c.scheme === 'dark' ? ANDROID_DARK : undefined}

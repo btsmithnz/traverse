@@ -127,15 +127,17 @@ access. Set up the closed test as soon as the first build is uploaded.
 
 ## Screenshots
 
-- **iPhone:** 6.9" display, 1320 × 2868 portrait. One set is enough; Apple scales it for smaller iPhones.
-- **iPad:** 13" screenshots are also needed, because `supportsTablet` is on. To skip them, turn it off.
-- **Play:** at least 2 phone screenshots.
+In `docs/screenshots` (gitignored, so local only), taken on simulators with demo data and numbered in
+upload order. They have no alpha channel, because Apple rejects images with one.
 
-Good shots, in order:
+- **iPhone:** `iphone/`, 1320 × 2868 (6.9"). Apple scales this set for smaller iPhones.
+- **iPad:** `ipad/`, 2064 × 2752 (13"). Needed because `supportsTablet` is on.
+- **iPhone Duo:** Apple requires these from April 2027 for apps built with the iOS 27.1 SDK or later.
+- **Play:** internal testing needs none. A full listing needs at least 2 phone screenshots.
 
-1. Drive tab at speed, with the target band green
-2. Recording in progress
-3. Satellite map with the swath drawn
-4. Route summary with area and product
-5. A profile with a target speed and rate
-6. Landscape mount
+1. Speedometer
+2. Recording, with the target band green
+3. Live map with the swath drawn
+4. Route summary with area
+5. Routes list
+6. A drive
