@@ -131,9 +131,11 @@ access. Set up the closed test as soon as the first build is uploaded.
 In `docs/screenshots` (gitignored, so local only), taken on simulators with demo data and numbered in
 upload order. They have no alpha channel, because Apple rejects images with one.
 
-- **iPhone:** `iphone/`, 1320 × 2868 (6.9"). Apple scales this set for smaller iPhones.
+- **iPhone, medium (required):** `iphone-medium/`, 1206 × 2622. The slot is called "iPhone with Dynamic Island (medium display)".
+- **iPhone, large (optional):** `iphone-large/`, 1320 × 2868, for "iPhone with Dynamic Island (large display)". Sharper on Pro Max phones.
 - **iPad:** `ipad/`, 2064 × 2752 (13"). Needed because `supportsTablet` is on.
 - **iPhone Duo:** Apple requires these from April 2027 for apps built with the iOS 27.1 SDK or later.
+- **Header and Search Results:** optional art for iOS 27 and later. Without a search image, the App Store shows the screenshots.
 - **Play:** internal testing needs none. A full listing needs at least 2 phone screenshots.
 
 1. Speedometer
