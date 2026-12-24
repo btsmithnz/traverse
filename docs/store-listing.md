@@ -135,7 +135,7 @@ upload order. They have no alpha channel, because Apple rejects images with one.
 - **iPhone, large (optional):** `iphone-large/`, 1320 × 2868, for "iPhone with Dynamic Island (large display)". Sharper on Pro Max phones.
 - **iPad:** `ipad/`, 2064 × 2752 (13"). Needed because `supportsTablet` is on.
 - **iPhone Duo:** Apple requires these from April 2027 for apps built with the iOS 27.1 SDK or later.
-- **Header and Search Results:** optional art for iOS 27 and later. Without a search image, the App Store shows the screenshots.
+- **Header and Search Results (optional):** `promo/header.png` (3840 × 1646) and `promo/search-results.png` (3840 × 2560), shown on iOS 27 and later. Drawn by `promo/source/art.py`.
 - **Play:** internal testing needs none. A full listing needs at least 2 phone screenshots.
 
 1. Speedometer
