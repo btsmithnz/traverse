@@ -20,7 +20,13 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 40, gap: 26 }}>
+      contentContainerStyle={{
+        paddingTop: insets.top + 16,
+        paddingLeft: insets.left + 16,
+        paddingRight: insets.right + 16,
+        paddingBottom: 40,
+        gap: 26,
+      }}>
       <Txt v="title">Settings</Txt>
 
       <View>

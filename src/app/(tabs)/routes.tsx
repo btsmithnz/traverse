@@ -73,7 +73,13 @@ export default function RoutesScreen() {
       <FlatList
         data={routes ?? []}
         keyExtractor={(r) => String(r.id)}
-        contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 24, flexGrow: 1 }}
+        contentContainerStyle={{
+          paddingTop: insets.top + 16,
+          paddingLeft: insets.left + 16,
+          paddingRight: insets.right + 16,
+          paddingBottom: 24,
+          flexGrow: 1,
+        }}
         ListHeaderComponent={header}
         ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
         ListEmptyComponent={routes ? <Empty /> : undefined}

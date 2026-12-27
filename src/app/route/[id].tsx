@@ -129,7 +129,7 @@ export default function RouteDetail() {
               showSwath={measureArea && method === 'swath'}
               box={measureArea && method === 'box' ? analysis.box?.corners : null}
               mapStyle={mapStyle}
-              fitPadding={{ top: insets.top + 60, right: 36, bottom: 36, left: 36 }}
+              fitPadding={{ top: insets.top + 60, right: insets.right + 36, bottom: 36, left: insets.left + 36 }}
               fitOnReady
             />
           ) : (
@@ -137,7 +137,7 @@ export default function RouteDetail() {
               <ActivityIndicator color={c.accentInk} />
             </View>
           )}
-          <View style={[styles.mapBar, { top: insets.top + 10 }]} pointerEvents="box-none">
+          <View style={[styles.mapBar, { top: insets.top + 10, left: insets.left + 16, right: insets.right + 16 }]} pointerEvents="box-none">
             <IconButton icon="chevron-left" label="Back" tone="overlay" onPress={() => (fresh ? router.replace('/routes') : router.back())} />
             <IconButton
               icon="maximize-2"
@@ -148,7 +148,7 @@ export default function RouteDetail() {
           </View>
         </View>
 
-        <View style={{ paddingHorizontal: 16, paddingTop: 18, gap: 22 }}>
+        <View style={{ paddingLeft: insets.left + 16, paddingRight: insets.right + 16, paddingTop: 18, gap: 22 }}>
           {/* Title */}
           <View style={{ gap: 4 }}>
             {fresh ? (
@@ -403,7 +403,7 @@ function ResultLine({ label, q, note }: { label: string; q: U.Quantity; note?: s
 }
 
 const styles = StyleSheet.create({
-  mapBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
+  mapBar: { position: 'absolute', flexDirection: 'row', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   savedPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, height: 26, borderRadius: radius.pill, marginBottom: 6 },
   result: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.sm + 2 },

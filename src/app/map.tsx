@@ -75,13 +75,13 @@ export default function MapScreen() {
         mapStyle={mapStyle}
         showsUser={live}
         initial={fix ? { latitude: fix.lat, longitude: fix.lon } : null}
-        fitPadding={{ top: top + 70, right: 40, bottom: 200, left: 40 }}
+        fitPadding={{ top: top + 70, right: insets.right + 40, bottom: 200, left: insets.left + 40 }}
         coveredBottom={insets.bottom + 12 + sheetH}
         onUserPan={() => setFollow(false)}
         fitOnReady={!!saved || rec.runs.flat().length > 1}
       />
 
-      <View style={[styles.topBar, { top }]} pointerEvents="box-none">
+      <View style={[styles.topBar, { top, left: insets.left + 16, right: insets.right + 16 }]} pointerEvents="box-none">
         <IconButton icon="x" label="Close map" tone="overlay" onPress={() => router.back()} />
         {live && recording ? <RecPill paused={rec.status === 'paused'} /> : <View />}
         <View style={{ gap: 10 }}>
@@ -128,7 +128,16 @@ export default function MapScreen() {
 
       <View
         onLayout={(e) => setSheetH(Math.round(e.nativeEvent.layout.height))}
-        style={[styles.sheet, { bottom: insets.bottom + 12, backgroundColor: c.scheme === 'dark' ? 'rgba(10,11,9,0.92)' : 'rgba(255,255,255,0.94)', borderColor: c.line }]}>
+        style={[
+          styles.sheet,
+          {
+            bottom: insets.bottom + 12,
+            left: insets.left + 12,
+            right: insets.right + 12,
+            backgroundColor: c.scheme === 'dark' ? 'rgba(10,11,9,0.92)' : 'rgba(255,255,255,0.94)',
+            borderColor: c.line,
+          },
+        ]}>
         {live ? (
           <>
             <View style={{ alignItems: 'flex-start', minWidth: 96 }}>
@@ -187,11 +196,9 @@ function Mini({ label, value, unit }: { label: string; value: string; unit?: str
 }
 
 const styles = StyleSheet.create({
-  topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  topBar: { position: 'absolute', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   sheet: {
     position: 'absolute',
-    left: 12,
-    right: 12,
     borderRadius: radius.lg,
     paddingHorizontal: 18,
     paddingVertical: 14,

@@ -19,6 +19,9 @@ export default function DriveScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
+  // Short screens (landscape, a folded iPhone Duo, iPhone SE) get tighter stats
+  // and one row of buttons, so the speed stays big.
+  const compact = landscape || height < 700;
 
   const units = useSettings((s) => s.units);
   const keepAwake = useSettings((s) => s.keepAwake);
@@ -106,7 +109,7 @@ export default function DriveScreen() {
   // In landscape the band lives in the right-hand column, so the hero gets the whole left side.
   const bandH = landscape ? 0 : profile.targetSpeedMs != null ? 96 : active ? 0 : 66;
   const fit = midH > 0 ? (midH - bandH - 40) / 1.02 : height * 0.22;
-  const heroSize = Math.max(64, landscape ? Math.min(fit, width * 0.3) : Math.min(width * 0.5, fit));
+  const heroSize = Math.max(64, landscape ? Math.min(fit, width * 0.3) : Math.min((width - insets.left - insets.right) * 0.5, fit));
 
   const hero =
     gps.permission !== 'granted' && gps.permission !== 'unknown' ? (
@@ -198,7 +201,7 @@ export default function DriveScreen() {
           key={t.label}
           style={[
             styles.tile,
-            landscape && { paddingVertical: 8, gap: 2 },
+            compact && { paddingVertical: 8, gap: 2 },
             {
               width: '50%',
               borderColor: c.line,
@@ -209,8 +212,8 @@ export default function DriveScreen() {
           <Txt v="label" faint>
             {t.label}
           </Txt>
-          <Readout value={t.value} unit={t.unit} size={landscape ? 26 : 34} />
-          {t.sub && !landscape ? (
+          <Readout value={t.value} unit={t.unit} size={compact ? 26 : 34} />
+          {t.sub && !compact ? (
             <Txt v="small" faint numberOfLines={1} style={{ marginTop: -2 }}>
               {t.sub}
             </Txt>
@@ -237,7 +240,7 @@ export default function DriveScreen() {
           <Text style={{ fontFamily: font.bold, fontSize: 19, color: c.onAccent }}>Start recording</Text>
         </Pressable>
       </View>
-    ) : landscape ? (
+    ) : compact ? (
       // One row, so nothing ever needs scrolling on a mounted phone.
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -313,7 +316,12 @@ export default function DriveScreen() {
   }
 
   return (
-    <View style={[styles.root, { backgroundColor: c.bg, paddingTop: insets.top + 6 }]}>
+    <View
+      style={[
+        styles.root,
+        // iPhone Duo puts the status bar down one side, leaving little or no top inset.
+        { backgroundColor: c.bg, paddingTop: Math.max(insets.top + 6, 14), paddingLeft: insets.left, paddingRight: insets.right },
+      ]}>
       <View style={{ paddingHorizontal: 16, gap: 10 }}>
         {header}
         {warning}
