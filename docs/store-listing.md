@@ -75,14 +75,41 @@ speedometer,gps,speed,odometer,tracker,route,distance,area,sprayer,spreader,mowi
 **App Privacy**: choose "Data Not Collected". Location is only processed and
 stored on the device, which Apple doesn't count as collection.
 
-**Review notes** (App Review Information → Notes):
+**Review notes** (App Review Information → Notes, 4000 max). These answer the
+seven questions Apple asked under Guideline 2.1 for the first submission. Send
+the same text as the reply, with the screen recording attached:
 
 ```
-Traverse is a GPS speedometer and route recorder, for everyday speed checks through to field work like spraying.
+1. SCREEN RECORDING
+Attached to our reply in App Store Connect. Recorded on a physical iPhone. The app has no accounts, user-generated content sharing or paid features, so there are none to show.
 
-Background location (UIBackgroundModes: location): it's only used while a recording the user started is running, so the route, distance and area keep recording if the screen locks or the user switches app. The blue location indicator shows during this time. The app only asks for "While Using" permission, never "Always".
+2. PURPOSE AND AUDIENCE
+Traverse is a GPS speedometer and route recorder. It is for anyone who wants a clear speed reading or a record of a walk, ride or drive, and for people doing field work such as spraying, spreading and mowing.
+The problem: many speed apps are hard to read at a glance and drop to 0 at low speed. People doing field work also need a steady speed and the area covered to apply product at the right rate.
+The value: a large, steady speed display; recorded time, distance, speed and path on a map; and optional area and application-rate calculations.
+It is a general consumer app, not made for a specific business or organisation.
 
-To test: allow location, tap Record on the Drive tab and walk or drive a short distance, then press and hold Finish to see the route and map. Tap Measure area on the route to see its area. No account or sign-in is needed.
+3. SETUP AND MAIN FEATURES
+No account, login or sample files are needed.
+- Speed: open the app and allow location (While Using, with Precise Location on). The Drive tab shows speed. It is best tested outdoors on an iPhone while moving.
+- Record: on the Drive tab, tap Start recording and walk or drive for a minute or two. Tap the map button to see the live path. Hold the "Hold to finish" button to save.
+- Route: the saved route opens with its map, distance, time and speeds. It is also in the Routes tab.
+- Area (optional): on a saved route, tap Measure area, then choose Swath, Enclosed or Box. To see area while recording, turn on Measure area in a profile (Settings tab, tap a profile).
+- Export: on a saved route, tap GPX, CSV or GeoJSON to open the share sheet.
+- Delete: Delete route, at the bottom of a saved route, permanently removes it.
+Background location is only used while a recording the user started is running, so the route keeps recording if the screen locks or the user switches app. The blue location indicator shows during this time. The app only asks for While Using permission, never Always.
+
+4. EXTERNAL SERVICES
+Apple Maps (MapKit) draws the maps, and Apple's Core Location provides position and speed. There are no other external services: no backend, authentication, analytics, advertising, payment or AI services. Routes and settings are stored only on the device.
+
+5. REGIONAL DIFFERENCES
+None. The app has the same features and content in every region. It is in English, and users can choose metric or US units in Settings. Apple Maps imagery and detail may vary by location.
+
+6. REGULATED INDUSTRY OR PROTECTED MATERIAL
+Not applicable. The app does not operate in a highly regulated industry. Its application-rate figures are arithmetic on values the user enters, and it gives no chemical or product advice. The only third-party content is map data from Apple's MapKit.
+
+7. IN-APP PURCHASES
+None. The app is free, with no purchases, subscriptions, ads or paid content.
 ```
 
 ## Google Play
