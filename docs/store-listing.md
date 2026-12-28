@@ -161,7 +161,7 @@ upload order. They have no alpha channel, because Apple rejects images with one.
 - **iPhone, medium (required):** `iphone-medium/`, 1206 × 2622. The slot is called "iPhone with Dynamic Island (medium display)".
 - **iPhone, large (optional):** `iphone-large/`, 1320 × 2868, for "iPhone with Dynamic Island (large display)". Sharper on Pro Max phones.
 - **iPad:** `ipad/`, 2064 × 2752 (13"). Needed because `supportsTablet` is on.
-- **iPhone Duo:** Apple requires these from April 2027 for apps built with the iOS 27.1 SDK or later.
+- **iPhone Duo:** `iphone-duo-outer/`, 1398 × 2034 (folded), and `iphone-duo-inner/`, 2007 × 2853 (open). Apple requires Duo screenshots from April 2027 for apps built with the iOS 27.1 SDK or later. Adding them sooner gets the app a "made for iPhone Duo" badge.
 - **Header and Search Results (optional):** `promo/header.png` (3840 × 1646) and `promo/search-results.png` (3840 × 2560), shown on iOS 27 and later. Drawn by `promo/source/art.py`.
 - **Play:** internal testing needs none. A full listing needs at least 2 phone screenshots.
 

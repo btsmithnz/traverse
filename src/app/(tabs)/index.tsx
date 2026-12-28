@@ -109,7 +109,13 @@ export default function DriveScreen() {
   // In landscape the band lives in the right-hand column, so the hero gets the whole left side.
   const bandH = landscape ? 0 : profile.targetSpeedMs != null ? 96 : active ? 0 : 66;
   const fit = midH > 0 ? (midH - bandH - 40) / 1.02 : height * 0.22;
-  const heroSize = Math.max(64, landscape ? Math.min(fit, width * 0.3) : Math.min((width - insets.left - insets.right) * 0.5, fit));
+  // Fit the width too, because iOS shrinks overflowing text far more than it needs to.
+  // Digits are about 0.47em and the point 0.22em. Allow for at least "00.0", so the
+  // size only steps down at 100, not at 10.
+  const usable = width - insets.left - insets.right;
+  const heroW = landscape ? (usable - 32 - 24) / 2 : usable - 32;
+  const heroEm = (Math.max(4, sp.value.length) - 1) * 0.47 + 0.22;
+  const heroSize = Math.max(64, Math.min(fit, landscape ? width * 0.3 : usable * 0.5, heroW / heroEm));
 
   const hero =
     gps.permission !== 'granted' && gps.permission !== 'unknown' ? (
