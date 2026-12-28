@@ -40,6 +40,13 @@ function jumpLimit(a: TrackPoint, b: TrackPoint) {
 const STATIONARY_SPEED = 0.2; // m/s
 /** Longest gap between accepted fixes still counted as moving time. */
 const MAX_MOVING_STEP_MS = 5000;
+/**
+ * No good fix for this long, then one this far away: the app was closed or the
+ * phone died and it was moved. The ground between wasn't recorded, so don't
+ * join it up. Long enough that driving through a tunnel still joins.
+ */
+const GAP_MS = 10 * 60_000;
+const GAP_M = 500;
 
 export const toLatLng = (p: { lat: number; lon: number }): LatLng => ({
   latitude: p.lat,
@@ -53,6 +60,7 @@ export type AcceptedStep = { from: TrackPoint; to: TrackPoint; distance: number 
  *
  * - Drops fixes whose accuracy radius is too large.
  * - Drops "teleports" (jumps far faster than the chip says you're moving).
+ * - Starts a fresh run after a long gap somewhere else, without joining the two.
  * - Suppresses stationary jitter, so standing still (at a refill, a red
  *   light) doesn't slowly accumulate phantom distance.
  *
@@ -108,6 +116,12 @@ export class TrackBuilder {
     const d = haversine(toLatLng(a), toLatLng(p));
     const dt = (p.t - a.t) / 1000;
     if (dt <= 0) return null;
+    if (prevRaw && p.t - prevRaw.t > GAP_MS && d > GAP_M) {
+      this.jumpCandidate = null;
+      this.anchor = p;
+      this.runs.push([p]);
+      return null;
+    }
     if (d / dt > jumpLimit(a, p)) {
       // A single wild fix is a glitch, so skip it. But if the next fixes agree
       // with each other, the anchor is the stale one (signal came back

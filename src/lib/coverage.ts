@@ -64,12 +64,26 @@ export class CoverageRaster {
     const r = this.radius;
     const c = this.cell;
     const r2 = r * r;
-    const x0 = Math.floor((Math.min(a.x, b.x) - r) / c);
-    const x1 = Math.floor((Math.max(a.x, b.x) + r) / c);
     const y0 = Math.floor((Math.min(a.y, b.y) - r) / c);
     const y1 = Math.floor((Math.max(a.y, b.y) + r) / c);
+    const dy = b.y - a.y;
     for (let iy = y0; iy <= y1; iy++) {
       const cy = (iy + 0.5) * c;
+      // Only visit the part of this row near the line. Scanning the whole
+      // bounding box of a long diagonal step can freeze the app.
+      let ta = 0;
+      let tb = 1;
+      if (dy !== 0) {
+        const t1 = (cy - r - a.y) / dy;
+        const t2 = (cy + r - a.y) / dy;
+        ta = Math.max(0, Math.min(t1, t2));
+        tb = Math.min(1, Math.max(t1, t2));
+        if (ta > tb) continue;
+      }
+      const xa = a.x + (b.x - a.x) * ta;
+      const xb = a.x + (b.x - a.x) * tb;
+      const x0 = Math.floor((Math.min(xa, xb) - r) / c);
+      const x1 = Math.floor((Math.max(xa, xb) + r) / c);
       for (let ix = x0; ix <= x1; ix++) {
         const cx = (ix + 0.5) * c;
         if (segDist2(cx, cy, a.x, a.y, b.x, b.y) <= r2) this.mark(ix, iy);

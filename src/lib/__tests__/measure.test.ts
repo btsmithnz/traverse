@@ -1,6 +1,7 @@
 /// <reference types="jest" />
+import { analyzeTrack } from '../analyze';
 import { CoverageRaster, enclosedArea } from '../coverage';
-import { haversine, makeProjector, XY } from '../geo';
+import { haversine, makeProjector, segDist2, XY } from '../geo';
 import { convexHull, minAreaRect, polygonArea } from '../shapes';
 import { TrackBuilder, TrackPoint } from '../track';
 
@@ -56,6 +57,30 @@ describe('swath coverage', () => {
     const core = len * stripes * w;
     expect(r.coveredM2).toBeGreaterThan(core * 0.99);
     expect(r.coveredM2).toBeLessThan(core * 1.08);
+  });
+});
+
+describe('swath coverage of long steps', () => {
+  it('paints exactly the cells within half a swath, at any angle', () => {
+    for (const [x, y] of [[37, 0], [0, -29], [31, 23], [-18, 41], [3, -40], [0, 0], [0.4, 0.2]]) {
+      const r = new CoverageRaster(3);
+      const a = { x: 1.23, y: -4.56 };
+      const b = { x: a.x + x, y: a.y + y };
+      r.addSegment(a, b);
+      let n = 0;
+      for (let iy = -200; iy < 200; iy++)
+        for (let ix = -200; ix < 200; ix++)
+          if (segDist2((ix + 0.5) * r.cell, (iy + 0.5) * r.cell, a.x, a.y, b.x, b.y) <= r.radius ** 2) n++;
+      expect(r.count).toBe(n);
+    }
+  });
+
+  it('stays quick over a 20 km diagonal', () => {
+    const r = new CoverageRaster(3);
+    const t = Date.now();
+    r.addSegment({ x: 0, y: 0 }, { x: 15_000, y: 13_229 });
+    expect(Date.now() - t).toBeLessThan(1500); // was about 5 s
+    expect(r.coveredM2 / 60_000).toBeCloseTo(1, 1);
   });
 });
 
@@ -162,6 +187,36 @@ describe('track builder', () => {
     tb.push(pt(1004.5, 0, 5000));
     expect(tb.distance).toBeCloseTo(3, 0);
     expect(tb.runs.length).toBe(2);
+  });
+
+  const MIN = 60_000;
+  it('does not join up a long gap when the phone has moved', () => {
+    const tb = new TrackBuilder();
+    tb.push(pt(0, 0, 1000));
+    tb.push(pt(10, 0, 6000));
+    expect(tb.push(pt(20_000, 0, 60 * MIN))).toBeNull(); // app closed, reopened at home
+    tb.push(pt(20_010, 0, 60 * MIN + 5000));
+    expect(tb.distance).toBeCloseTo(20, 0);
+    expect(tb.runs.map((r) => r.length)).toEqual([2, 2]);
+  });
+
+  it('measures a finished route with a far-away gap quickly', () => {
+    const at = (x: number, t0: number) => Array.from({ length: 60 }, (_, i) => pt(x + i * 2, x / 2, t0 + i * 1000));
+    const t = Date.now();
+    const a = analyzeTrack([...at(0, 1000), ...at(300_000, 16 * 60 * MIN)], 3, { maxAccuracyM: 20 });
+    expect(Date.now() - t).toBeLessThan(1500);
+    expect(a.runs.length).toBe(2);
+    expect(a.distanceM / 236).toBeCloseTo(1, 1);
+    expect(a.coveredM2).toBeLessThan(236 * 3 + 20);
+  });
+
+  it('still joins a tunnel, and a long stop in one place', () => {
+    const tb = new TrackBuilder();
+    tb.push(pt(0, 0, 1000, { speed: 22 }));
+    tb.push(pt(9000, 0, 1000 + 7 * MIN, { speed: 22 })); // 9 km tunnel
+    tb.push(pt(9010, 0, 1000 + 60 * MIN, { speed: 1.5 })); // app closed over lunch
+    expect(tb.distance / 9010).toBeCloseTo(1, 2);
+    expect(tb.runs.length).toBe(1);
   });
 
   it('keeps up at motorway speed', () => {
