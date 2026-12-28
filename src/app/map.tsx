@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RecPill } from '@/components/instruments';
@@ -22,6 +22,9 @@ import { font, radius, useTheme } from '@/theme';
 export default function MapScreen() {
   const { routeId, box: boxParam } = useLocalSearchParams<{ routeId?: string; box?: string }>();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  // A folded iPhone Duo or a small phone: shrink the panel's numbers so they don't run together.
+  const narrow = width - insets.left - insets.right < 390;
   const c = useTheme();
   const units = useSettings((s) => s.units);
   const mapStyle = useSettings((s) => s.mapStyle);
@@ -130,6 +133,7 @@ export default function MapScreen() {
         onLayout={(e) => setSheetH(Math.round(e.nativeEvent.layout.height))}
         style={[
           styles.sheet,
+          narrow && { paddingHorizontal: 14, gap: 12 },
           {
             bottom: insets.bottom + 12,
             left: insets.left + 12,
@@ -140,18 +144,18 @@ export default function MapScreen() {
         ]}>
         {live ? (
           <>
-            <View style={{ alignItems: 'flex-start', minWidth: 96 }}>
+            <View style={{ alignItems: 'flex-start', minWidth: narrow ? 0 : 96 }}>
               <Txt v="label" faint>
                 Speed
               </Txt>
-              <Readout {...U.speed(speedMs, units)} size={40} weight="numBold" />
+              <Readout {...U.speed(speedMs, units)} size={narrow ? 34 : 40} weight="numBold" />
             </View>
             <View style={[styles.vr, { backgroundColor: c.line }]} />
             {recording ? (
               <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Mini label="Time" value={U.duration(elapsedMs(rec, now))} />
-                <Mini label="Distance" {...U.distance(rec.distanceM, units)} />
-                {measureArea ? <Mini label="Area" value={area.value} unit={area.unit} /> : <Mini label="Avg" {...U.speed(avg, units)} />}
+                <Mini small={narrow} label="Time" value={U.duration(elapsedMs(rec, now))} />
+                <Mini small={narrow} label="Distance" {...U.distance(rec.distanceM, units)} />
+                {measureArea ? <Mini small={narrow} label="Area" value={area.value} unit={area.unit} /> : <Mini small={narrow} label="Avg" {...U.speed(avg, units)} />}
               </View>
             ) : (
               <Txt v="small" dim style={{ flex: 1 }}>
@@ -161,16 +165,16 @@ export default function MapScreen() {
           </>
         ) : saved ? (
           <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Mini label="Distance" {...U.distance(saved.a.distanceM, units)} />
+            <Mini small={narrow} label="Distance" {...U.distance(saved.a.distanceM, units)} />
             {measureArea ? (
               <>
-                <Mini label="Swath area" value={area.value} unit={area.unit} />
-                <Mini label="Swath" {...U.length(saved.r.swath_m, units, 2)} />
+                <Mini small={narrow} label="Swath area" value={area.value} unit={area.unit} />
+                <Mini small={narrow} label="Swath" {...U.length(saved.r.swath_m, units, 2)} />
               </>
             ) : (
               <>
-                <Mini label="Time" value={U.duration(saved.r.active_ms)} />
-                <Mini label="Avg moving" {...U.speed(avg, units)} />
+                <Mini small={narrow} label="Time" value={U.duration(saved.r.active_ms)} />
+                <Mini small={narrow} label="Avg moving" {...U.speed(avg, units)} />
               </>
             )}
           </View>
@@ -180,7 +184,7 @@ export default function MapScreen() {
   );
 }
 
-function Mini({ label, value, unit }: { label: string; value: string; unit?: string }) {
+function Mini({ label, value, unit, small }: { label: string; value: string; unit?: string; small?: boolean }) {
   const c = useTheme();
   return (
     <View style={{ gap: 2 }}>
@@ -188,7 +192,7 @@ function Mini({ label, value, unit }: { label: string; value: string; unit?: str
         {label}
       </Txt>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-        <Text style={{ fontFamily: font.num, fontSize: 24, color: c.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
+        <Text style={{ fontFamily: font.num, fontSize: small ? 20 : 24, color: c.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
         {unit ? <Text style={{ fontFamily: font.medium, fontSize: 13, color: c.textDim }}>{unit}</Text> : null}
       </View>
     </View>
