@@ -14,7 +14,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Traverse',
   slug: 'traverse',
-  version: '1.0.0',
+  version: '1.0.1',
   orientation: 'default',
   icon: './assets/images/icon.png',
   scheme: 'traverse',

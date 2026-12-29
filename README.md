@@ -111,6 +111,10 @@ Store copy, review notes and privacy answers are in
 https://www.btsmith.nz/traverse/privacy (source in the `btsmithnz/portfolio`
 repo, `src/routes/traverse/privacy.tsx`).
 
+For each new version, bump `version` in `app.config.ts` and `package.json`, and
+add the "What's New" text as `docs/release/<version>.md`. EAS sets the build
+number.
+
 Before the first store build:
 
 1. The app ID is `nz.btsmith.traverse` (`bundleIdentifier` / `package` in
