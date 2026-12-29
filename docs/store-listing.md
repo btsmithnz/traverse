@@ -163,7 +163,8 @@ upload order. They have no alpha channel, because Apple rejects images with one.
 - **iPad:** `ipad/`, 2064 × 2752 (13"). Needed because `supportsTablet` is on.
 - **iPhone Duo:** `iphone-duo-outer/`, 1398 × 2034 (folded), and `iphone-duo-inner/`, 2007 × 2853 (open). Apple requires Duo screenshots from April 2027 for apps built with the iOS 27.1 SDK or later. Adding them sooner gets the app a "made for iPhone Duo" badge.
 - **Header and Search Results (optional):** `promo/header.png` (3840 × 1646) and `promo/search-results.png` (3840 × 2560), shown on iOS 27 and later. Drawn by `promo/source/art.py`.
-- **Play:** internal testing needs none. A full listing needs at least 2 phone screenshots.
+- **Google Play:** `play/phone/`, 1280 × 2856, taken on a Pixel 10 Pro emulator. Play takes 2 to 8, no more than 2.3 times as tall as wide.
+- **Google Play icon and feature graphic:** `play/icon.png` (512 × 512) and `play/feature-graphic.png` (1024 × 500, cropped from `promo/header.png`). Both are required to publish a listing.
 
 1. Speedometer
 2. Recording, with the target band green

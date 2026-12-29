@@ -64,6 +64,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-sqlite',
     'expo-sharing',
     'expo-font',
+    [
+      'expo-build-properties',
+      {
+        android: {
+          // react-native-maps brings in WorkManager, whose Room version doesn't
+          // keep this constructor. Without it, release builds crash on launch.
+          extraProguardRules:
+            '-keep class * extends androidx.room.RoomDatabase { void <init>(); }',
+        },
+      },
+    ],
     ['react-native-maps', androidMapsKey ? { androidGoogleMapsApiKey: androidMapsKey } : {}],
   ],
   extra: {
