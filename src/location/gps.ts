@@ -1,5 +1,5 @@
 import * as Location from 'expo-location';
-import { Linking, Platform } from 'react-native';
+import { Linking, PermissionsAndroid, Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { SpeedEstimator, Smoother, SpeedSource } from '@/lib/speed';
@@ -104,6 +104,20 @@ export async function requestPermission() {
   const state = applyPermission(p);
   await refresh();
   return state;
+}
+
+/**
+ * Android 13+ hides the recording notification until the user allows it. Ask
+ * before the service starts, because a later "Allow" doesn't bring it back.
+ * Recording works either way, so the answer doesn't matter to the caller.
+ */
+export async function requestRecordingNotification() {
+  if (Platform.OS !== 'android' || Platform.Version < 33) return;
+  try {
+    await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+  } catch (e) {
+    console.warn('[traverse] notification permission request failed', e);
+  }
 }
 
 /** How fresh the current fix is. */

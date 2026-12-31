@@ -145,9 +145,11 @@ permissions → Location):
 Traverse records a route that the user starts, such as a walk, a drive or a spraying job, so it can measure distance, speed and area covered. Recording uses a location foreground service with a persistent notification, so the route keeps recording when the screen is off or the user switches app. It stops when the user finishes or discards the recording.
 ```
 
-It also asks for a link to a short video. Record one: start a recording, lock
-the screen, show the notification, unlock, then finish. Upload it to YouTube
-as unlisted.
+Tick **Other** under Background location updates. It also asks for a link to a
+short video: start a recording and wait 10 seconds (Android delays the
+notification), show the notification, use another app, go back to Traverse, then
+finish. Locking the phone can stop its screen recorder, so skip that. Upload it
+to YouTube as unlisted.
 
 **New personal developer accounts** need a closed test with at least 12
 testers opted in for 14 days in a row before you can apply for production

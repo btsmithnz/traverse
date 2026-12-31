@@ -9,7 +9,7 @@ import { Button, Feather, haptic, HoldButton, IconButton, Readout, Txt } from '@
 import { useNow } from '@/hooks/use-now';
 import { compassLabel } from '@/lib/geo';
 import * as U from '@/lib/units';
-import { fixQuality, requestPermission, useGps } from '@/location/gps';
+import { fixQuality, requestPermission, requestRecordingNotification, useGps } from '@/location/gps';
 import { elapsedMs, recorder, useRecorder } from '@/recording/recorder';
 import { useActiveProfile, useSettings } from '@/state/settings';
 import { font, radius, useTheme } from '@/theme';
@@ -56,6 +56,7 @@ export default function DriveScreen() {
 
   const onStart = async () => {
     haptic('heavy');
+    await requestRecordingNotification();
     await recorder.start();
   };
   const onFinish = async () => {
