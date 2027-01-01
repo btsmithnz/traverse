@@ -16,38 +16,32 @@ App Store names must be unique. If it's taken, try `Traverse GPS Speedometer`.
 **Full description** (4000, both stores):
 
 ```
-Traverse is a big, clear GPS speedometer and route recorder. Glance at your speed, record a walk, ride or drive, or measure field work like spraying, spreading and mowing. Use as much or as little of it as you need.
+Traverse is a clean, accurate GPS speedometer and route recorder — whether you're checking your speed on a drive, tracking a walk or ride, or measuring field work like spraying, spreading, and mowing.
 
-STEADY, ACCURATE SPEED
-• Uses the GPS chip's own speed measurement, at full accuracy, with no auto-pausing. No dropping to 0 when you slow down.
-• Huge numerals you can read at a glance, in portrait or landscape, mounted or in your hand.
-• Optional target speed: a band turns green when you're on it, amber when you're not.
+Free, private, and offline-first: no accounts, no ads, and no tracking.
 
-RECORD A ROUTE
-• Timer, distance, average moving speed, top speed and the path on a map.
-• Pause for a break or a refill and resume where you left off.
-• Press and hold to finish, so a bump can't end a recording.
-• Keeps recording with the screen off, and picks up again if the app is closed.
+RELIABLE SPEEDOMETER
+• Steady GPS speed at low and high speeds, without dropping to 0 when you slow down.
+• Large, easy-to-read numerals in portrait or landscape, mounted or handheld.
+• Optional target speed band that turns green on target and amber when you drift.
 
-MEASURE AREA, THREE WAYS
-Turn on Measure area in a profile, or on any saved route.
-• Swath: ground covered by your pass width (a boom, spreader or mower deck), with overlap counted once and shown as a %.
-• Enclosed: the area inside the route. Walk a lawn's or field's edge to measure it, or cover it in passes.
-• Box: the smallest rectangle around the route.
+ROUTE RECORDING
+• Track time, distance, average moving speed, top speed, and your live path on a satellite map.
+• Pause and resume anytime for breaks or refills, with press-and-hold to finish so bumps don't cut a run short.
+• Keeps recording with the screen off and recovers cleanly if the app closes.
+• Export routes as GPX, CSV, or GeoJSON.
 
-FOR SPRAYING AND SPREADING
-• Enter a rate in L/ha to get the product needed for the area covered.
-• Enter the litres you used to get the rate you actually applied.
-• Profiles store pass width, target speed and rate, and show the output in L/min you need to hit that rate.
+AREA & FIELD WORK (OPTIONAL)
+Turn on area measurement in a profile or on any saved route:
+• Swath: area covered by your pass width, counting overlap once and showing overlap %.
+• Enclosed: area inside your perimeter or passes — great for lawns, paddocks, and fields.
+• Box: smallest bounding rectangle around your route.
+• Application rates: calculate product needed, actual rate applied, and required flow rate from your pass width and target speed.
 
-MAPS AND EXPORT
-• Satellite map of the route, live while recording or afterwards, with the pass width drawn to scale.
-• Export as GPX, CSV or GeoJSON.
-
-MADE TO BE USED OUTDOORS
-• True-black dark mode for OLED screens, and a high-contrast light mode for bright sun.
-• Metric or US units.
-• No account, no ads, no tracking. Your routes stay on your phone.
+BUILT FOR OUTDOORS
+• True-black OLED dark mode and high-contrast light mode for bright sun.
+• Metric and US units.
+• Everything stays on your device.
 ```
 
 ## App Store
